@@ -290,7 +290,7 @@ export default function FormularioOnboarding({ equipamiento }: Props) {
             <Button variant="outlined" onClick={() => setPaso(1)} fullWidth>
               Atras
             </Button>
-            <Button variant="contained" onClick={() => router.push("/")} fullWidth>
+            <Button variant="contained" onClick={() => router.push("/rutina")} fullWidth>
               Finalizar
             </Button>
           </Stack>

@@ -43,6 +43,18 @@ prisma/       schema y migraciones
 public/       iconos y service worker
 ```
 
+## Pendiente de seguridad
+
+El onboarding todavia no tiene autenticacion. La sesion es provisional: una
+cookie `httpOnly` firmada con HMAC sobre `NEXTAUTH_SECRET`, creada al guardar
+el perfil. Sirve para desarrollo, pero **no protege los datos sensibles**
+(fotos de progreso, peso, medidas): cualquiera que conozca un correo puede
+crear sesion sobre ese perfil.
+
+Antes de exponer la app a usuarios reales hay que reemplazarla por NextAuth,
+como indica la seccion 2 del plan. `lib/sesion.ts` concentra toda la logica
+para que el reemplazo sea acotado.
+
 ## Branches
 
 - `main` — solo etapas validadas manualmente

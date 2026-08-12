@@ -1,0 +1,32 @@
+import Container from "@mui/material/Container";
+import Stack from "@mui/material/Stack";
+import Typography from "@mui/material/Typography";
+import { prisma } from "@/lib/prisma";
+import FormularioOnboarding from "./formulario";
+
+export const metadata = {
+  title: "Empezar — RutinIA",
+};
+
+export default async function OnboardingPage() {
+  const equipamiento = await prisma.equipment.findMany({
+    select: { id: true, name: true },
+    orderBy: { name: "asc" },
+  });
+
+  return (
+    <Container maxWidth="sm" sx={{ py: 5 }}>
+      <Stack spacing={4}>
+        <Stack spacing={1}>
+          <Typography variant="h1" color="primary">
+            Empecemos
+          </Typography>
+          <Typography variant="body1" color="text.secondary">
+            Tres pasos rapidos para armar tu rutina a medida.
+          </Typography>
+        </Stack>
+        <FormularioOnboarding equipamiento={equipamiento} />
+      </Stack>
+    </Container>
+  );
+}

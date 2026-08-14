@@ -40,6 +40,9 @@ yarn-error.log*
 # claude code (config local de la maquina)
 /.claude
 
+# assets de mediapipe, los regenera postinstall
+/public/mediapipe
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

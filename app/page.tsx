@@ -42,6 +42,9 @@ export default function Home() {
           <BotonEnlace href="/progreso" variant="outlined" fullWidth>
             Mi progreso
           </BotonEnlace>
+          <BotonEnlace href="/asistente" variant="outlined" fullWidth>
+            Asistente
+          </BotonEnlace>
         </Stack>
       </Stack>
     </Container>

@@ -7,11 +7,12 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate && node scripts/preparar-mediapipe.mjs"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
+    "@mediapipe/tasks-vision": "^1.0.1",
     "@mui/material": "^9.3.1",
     "@mui/material-nextjs": "^9.3.0",
     "@neondatabase/serverless": "^1.1.0",

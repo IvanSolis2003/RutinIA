@@ -7,6 +7,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { prisma } from "@/lib/prisma";
 import { obtenerUsuarioId } from "@/lib/sesion";
+import { detectarEstancamiento, type RegistroHistorico } from "@/lib/progresion";
 import BotonEnlace from "../boton-enlace";
 import BotonGenerar from "./boton-generar";
 
@@ -75,6 +76,32 @@ export default async function RutinaPage() {
     );
   }
 
+  const logs = await prisma.exerciseLog.findMany({
+    where: {
+      exerciseId: { in: rutina.exercises.map((e) => e.exerciseId) },
+      session: { userId },
+    },
+    select: {
+      exerciseId: true,
+      setsDone: true,
+      repsDone: true,
+      kgUsed: true,
+    },
+    orderBy: { session: { date: "desc" } },
+  });
+
+  const historialPorEjercicio = new Map<string, RegistroHistorico[]>();
+
+  for (const log of logs) {
+    const actual = historialPorEjercicio.get(log.exerciseId) ?? [];
+    actual.push({ setsDone: log.setsDone, repsDone: log.repsDone, kgUsed: log.kgUsed });
+    historialPorEjercicio.set(log.exerciseId, actual);
+  }
+
+  const sesionesHechas = await prisma.workoutSession.count({
+    where: { userId, routineId: rutina.id, completed: true },
+  });
+
   const porDia = new Map<number, typeof rutina.exercises>();
 
   for (const ejercicio of rutina.exercises) {
@@ -94,7 +121,8 @@ export default async function RutinaPage() {
           </Typography>
           <Typography variant="body2" color="text.secondary">
             Semana del {rutina.weekStart.toLocaleDateString("es-CL")} ·{" "}
-            {dias.length} dias de entrenamiento
+            {dias.length} dias de entrenamiento · {sesionesHechas}{" "}
+            {sesionesHechas === 1 ? "sesion registrada" : "sesiones registradas"}
           </Typography>
         </Stack>
 
@@ -105,30 +133,53 @@ export default async function RutinaPage() {
                 {NOMBRE_DIA[dia]}
               </Typography>
               <Stack divider={<Divider flexItem />} spacing={1.5}>
-                {porDia.get(dia)!.map((ejercicio) => (
-                  <Stack
-                    key={ejercicio.id}
-                    direction="row"
-                    spacing={2}
-                    sx={{ justifyContent: "space-between", alignItems: "center" }}
-                  >
-                    <Stack spacing={0.5}>
-                      <Typography variant="body1">
-                        {ejercicio.exercise.name}
+                {porDia.get(dia)!.map((ejercicio) => {
+                  const estancado = detectarEstancamiento(
+                    historialPorEjercicio.get(ejercicio.exerciseId) ?? []
+                  );
+
+                  return (
+                    <Stack
+                      key={ejercicio.id}
+                      direction="row"
+                      spacing={2}
+                      sx={{ justifyContent: "space-between", alignItems: "center" }}
+                    >
+                      <Stack spacing={0.5}>
+                        <Typography variant="body1">
+                          {ejercicio.exercise.name}
+                        </Typography>
+                        <Stack direction="row" spacing={0.5} sx={{ flexWrap: "wrap", gap: 0.5 }}>
+                          <Chip
+                            label={ejercicio.exercise.muscleGroup}
+                            size="small"
+                            variant="outlined"
+                          />
+                          {estancado && (
+                            <Chip label="Estancado" size="small" color="warning" />
+                          )}
+                        </Stack>
+                      </Stack>
+                      <Typography
+                        variant="body2"
+                        color="text.secondary"
+                        sx={{ whiteSpace: "nowrap" }}
+                      >
+                        {ejercicio.targetSets} x {ejercicio.targetReps}
+                        {ejercicio.targetKg !== null ? ` · ${ejercicio.targetKg} kg` : ""}
                       </Typography>
-                      <Chip
-                        label={ejercicio.exercise.muscleGroup}
-                        size="small"
-                        variant="outlined"
-                        sx={{ alignSelf: "flex-start" }}
-                      />
                     </Stack>
-                    <Typography variant="body2" color="text.secondary" sx={{ whiteSpace: "nowrap" }}>
-                      {ejercicio.targetSets} x {ejercicio.targetReps}
-                    </Typography>
-                  </Stack>
-                ))}
+                  );
+                })}
               </Stack>
+              <BotonEnlace
+                href={`/rutina/${dia}`}
+                variant="contained"
+                fullWidth
+                sx={{ mt: 2.5 }}
+              >
+                Entrenar
+              </BotonEnlace>
             </CardContent>
           </Card>
         ))}

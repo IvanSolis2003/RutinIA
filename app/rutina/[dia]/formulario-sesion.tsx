@@ -1,0 +1,180 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import Alert from "@mui/material/Alert";
+import Button from "@mui/material/Button";
+import Card from "@mui/material/Card";
+import CardContent from "@mui/material/CardContent";
+import Chip from "@mui/material/Chip";
+import Stack from "@mui/material/Stack";
+import TextField from "@mui/material/TextField";
+import Typography from "@mui/material/Typography";
+import { aplicarDescarga, registrarSesion, type RegistroEnviado } from "./acciones";
+
+export type EjercicioDelDia = {
+  id: string;
+  nombre: string;
+  grupo: string;
+  targetSets: number;
+  targetReps: number;
+  targetKg: number | null;
+  estancado: boolean;
+  ultimo: { setsDone: number; repsDone: number; kgUsed: number | null } | null;
+};
+
+type Props = { dayOfWeek: number; ejercicios: EjercicioDelDia[] };
+
+export default function FormularioSesion({ dayOfWeek, ejercicios }: Props) {
+  const router = useRouter();
+  const [error, setError] = useState<string | null>(null);
+  const [guardada, setGuardada] = useState(false);
+  const [notas, setNotas] = useState("");
+  const [pendiente, iniciarTransicion] = useTransition();
+  const [valores, setValores] = useState<Record<string, RegistroEnviado>>(() =>
+    Object.fromEntries(
+      ejercicios.map((ejercicio) => [
+        ejercicio.id,
+        {
+          routineExerciseId: ejercicio.id,
+          setsDone: String(ejercicio.targetSets),
+          repsDone: String(ejercicio.targetReps),
+          kgUsed: ejercicio.targetKg !== null ? String(ejercicio.targetKg) : "",
+        },
+      ])
+    )
+  );
+
+  function cambiar(id: string, campo: keyof RegistroEnviado, valor: string) {
+    setValores((previos) => ({ ...previos, [id]: { ...previos[id], [campo]: valor } }));
+  }
+
+  function descargar(routineExerciseId: string) {
+    setError(null);
+    iniciarTransicion(async () => {
+      const resultado = await aplicarDescarga(routineExerciseId);
+      if (resultado.ok) router.refresh();
+      else setError(resultado.error);
+    });
+  }
+
+  function guardar() {
+    setError(null);
+    iniciarTransicion(async () => {
+      const resultado = await registrarSesion(dayOfWeek, Object.values(valores), notas);
+
+      if (resultado.ok) {
+        setGuardada(true);
+        router.refresh();
+      } else {
+        setError(resultado.error);
+      }
+    });
+  }
+
+  return (
+    <Stack spacing={2}>
+      {error && <Alert severity="error">{error}</Alert>}
+      {guardada && (
+        <Alert severity="success">
+          Sesion registrada. Ajustamos tus objetivos para la proxima vez.
+        </Alert>
+      )}
+
+      {ejercicios.map((ejercicio) => (
+        <Card key={ejercicio.id}>
+          <CardContent>
+            <Stack spacing={2}>
+              <Stack spacing={1}>
+                <Typography variant="body1" sx={{ fontWeight: 600 }}>
+                  {ejercicio.nombre}
+                </Typography>
+                <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", gap: 1 }}>
+                  <Chip label={ejercicio.grupo} size="small" variant="outlined" />
+                  <Chip
+                    label={`Objetivo ${ejercicio.targetSets} x ${ejercicio.targetReps}${
+                      ejercicio.targetKg !== null ? ` · ${ejercicio.targetKg} kg` : ""
+                    }`}
+                    size="small"
+                    color="primary"
+                    variant="outlined"
+                  />
+                  {ejercicio.estancado && (
+                    <Chip label="Estancado" size="small" color="warning" />
+                  )}
+                </Stack>
+                {ejercicio.ultimo && (
+                  <Typography variant="caption" color="text.secondary">
+                    La vez pasada: {ejercicio.ultimo.setsDone} x{" "}
+                    {ejercicio.ultimo.repsDone}
+                    {ejercicio.ultimo.kgUsed !== null
+                      ? ` con ${ejercicio.ultimo.kgUsed} kg`
+                      : ""}
+                  </Typography>
+                )}
+                {ejercicio.estancado && (
+                  <Alert
+                    severity="warning"
+                    action={
+                      ejercicio.targetKg !== null ? (
+                        <Button
+                          size="small"
+                          color="inherit"
+                          disabled={pendiente}
+                          onClick={() => descargar(ejercicio.id)}
+                        >
+                          Descargar 10%
+                        </Button>
+                      ) : undefined
+                    }
+                  >
+                    Llevas tres sesiones sin avanzar. Baja el peso y vuelve a
+                    subir, o cambia el ejercicio.
+                  </Alert>
+                )}
+              </Stack>
+
+              <Stack direction="row" spacing={1.5}>
+                <TextField
+                  label="Series"
+                  type="number"
+                  value={valores[ejercicio.id].setsDone}
+                  onChange={(e) => cambiar(ejercicio.id, "setsDone", e.target.value)}
+                />
+                <TextField
+                  label="Reps"
+                  type="number"
+                  value={valores[ejercicio.id].repsDone}
+                  onChange={(e) => cambiar(ejercicio.id, "repsDone", e.target.value)}
+                />
+                <TextField
+                  label="Kg"
+                  type="number"
+                  value={valores[ejercicio.id].kgUsed}
+                  onChange={(e) => cambiar(ejercicio.id, "kgUsed", e.target.value)}
+                  placeholder="opcional"
+                />
+              </Stack>
+            </Stack>
+          </CardContent>
+        </Card>
+      ))}
+
+      <TextField
+        label="Notas"
+        multiline
+        minRows={2}
+        value={notas}
+        onChange={(e) => setNotas(e.target.value)}
+        placeholder="Como te sentiste, molestias, lo que quieras recordar"
+      />
+
+      <Button variant="contained" onClick={guardar} disabled={pendiente} fullWidth>
+        {pendiente ? "Guardando..." : "Guardar entrenamiento"}
+      </Button>
+      <Button variant="outlined" onClick={() => router.push("/rutina")} fullWidth>
+        Volver a la rutina
+      </Button>
+    </Stack>
+  );
+}

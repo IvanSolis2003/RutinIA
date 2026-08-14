@@ -55,6 +55,18 @@ Antes de exponer la app a usuarios reales hay que reemplazarla por NextAuth,
 como indica la seccion 2 del plan. `lib/sesion.ts` concentra toda la logica
 para que el reemplazo sea acotado.
 
+## Grounding de Gemini
+
+El asistente pide cada respuesta con `google_search` activado, como indica la
+seccion 6 del plan. La clave actual esta en el free tier, que **no incluye
+grounding**: esas peticiones devuelven `429 RESOURCE_EXHAUSTED` mientras la
+generacion normal responde 200 sin problema.
+
+Por eso `lib/gemini.ts` reintenta sin la herramienta cuando ve un 429. El
+asistente funciona igual, solo que sin acceso a informacion actual. Si algun dia
+se habilita billing en el proyecto de Google, el grounding empieza a funcionar
+solo, sin tocar codigo.
+
 ## Branches
 
 - `main` — solo etapas validadas manualmente

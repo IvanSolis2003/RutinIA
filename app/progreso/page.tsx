@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { redirect } from "next/navigation";
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Card from "@mui/material/Card";
@@ -24,21 +25,7 @@ export default async function ProgresoPage() {
   const userId = await obtenerUsuarioId();
 
   if (!userId) {
-    return (
-      <Container maxWidth="sm" sx={{ py: 6 }}>
-        <Stack spacing={3}>
-          <Typography variant="h1" color="primary">
-            Tu progreso
-          </Typography>
-          <Typography variant="body1" color="text.secondary">
-            Completa el onboarding para empezar a registrar tus fotos.
-          </Typography>
-          <BotonEnlace href="/onboarding" variant="contained" fullWidth>
-            Ir al onboarding
-          </BotonEnlace>
-        </Stack>
-      </Container>
-    );
+    redirect("/entrar");
   }
 
   const fotos = await prisma.progressPhoto.findMany({

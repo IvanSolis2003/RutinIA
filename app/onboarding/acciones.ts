@@ -1,11 +1,10 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
-import { crearSesion, exigirUsuarioId } from "@/lib/sesion";
+import { exigirUsuarioId } from "@/lib/sesion";
 import { VALORES_NIVEL, VALORES_OBJETIVO } from "@/lib/opciones";
 
 export type DatosPerfil = {
-  email: string;
   name: string;
   age: string;
   heightCm: string;
@@ -15,8 +14,6 @@ export type DatosPerfil = {
 };
 
 export type Resultado = { ok: true } | { ok: false; error: string };
-
-const CORREO_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function aEntero(valor: string, minimo: number, maximo: number): number | null {
   const numero = Number.parseInt(valor, 10);
@@ -31,11 +28,7 @@ function aDecimal(valor: string, minimo: number, maximo: number): number | null 
 }
 
 export async function guardarPerfil(datos: DatosPerfil): Promise<Resultado> {
-  const email = datos.email.trim().toLowerCase();
-
-  if (!CORREO_VALIDO.test(email)) {
-    return { ok: false, error: "Revisa el correo, no parece valido." };
-  }
+  const userId = await exigirUsuarioId();
 
   if (!VALORES_NIVEL.includes(datos.level)) {
     return { ok: false, error: "Elige tu nivel." };
@@ -62,13 +55,10 @@ export async function guardarPerfil(datos: DatosPerfil): Promise<Resultado> {
 
   const name = datos.name.trim() || null;
 
-  const usuario = await prisma.user.upsert({
-    where: { email },
-    update: { name, age, heightCm, weightKg, level: datos.level, goal: datos.goal },
-    create: { email, name, age, heightCm, weightKg, level: datos.level, goal: datos.goal },
+  await prisma.user.update({
+    where: { id: userId },
+    data: { name, age, heightCm, weightKg, level: datos.level, goal: datos.goal },
   });
-
-  await crearSesion(usuario.id);
 
   return { ok: true };
 }

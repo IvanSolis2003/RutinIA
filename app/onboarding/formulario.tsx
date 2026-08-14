@@ -24,7 +24,6 @@ type Props = { equipamiento: Equipo[] };
 const PASOS = ["Tus datos", "Equipamiento", "Fotos"];
 
 const PERFIL_INICIAL: DatosPerfil = {
-  email: "",
   name: "",
   age: "",
   heightCm: "",
@@ -83,14 +82,6 @@ export default function FormularioOnboarding({ equipamiento }: Props) {
 
       {paso === 0 && (
         <Stack spacing={2}>
-          <TextField
-            label="Correo"
-            type="email"
-            value={perfil.email}
-            onChange={(e) => cambiar("email", e.target.value)}
-            autoComplete="email"
-            required
-          />
           <TextField
             label="Nombre"
             value={perfil.name}

@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
 import Chip from "@mui/material/Chip";
@@ -31,22 +32,7 @@ export default async function RutinaPage() {
   const userId = await obtenerUsuarioId();
 
   if (!userId) {
-    return (
-      <Container maxWidth="sm" sx={{ py: 6 }}>
-        <Stack spacing={3}>
-          <Typography variant="h1" color="primary">
-            Tu rutina
-          </Typography>
-          <Typography variant="body1" color="text.secondary">
-            Todavia no tenemos tus datos. Completa el onboarding y armamos tu
-            rutina.
-          </Typography>
-          <BotonEnlace href="/onboarding" variant="contained" fullWidth>
-            Ir al onboarding
-          </BotonEnlace>
-        </Stack>
-      </Container>
-    );
+    redirect("/entrar");
   }
 
   const rutina = await prisma.routine.findFirst({

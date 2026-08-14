@@ -32,9 +32,17 @@ export default function Home() {
           </CardContent>
         </Card>
 
-        <BotonEnlace href="/onboarding" variant="contained" fullWidth>
-          Comenzar
-        </BotonEnlace>
+        <Stack spacing={1.5}>
+          <BotonEnlace href="/onboarding" variant="contained" fullWidth>
+            Comenzar
+          </BotonEnlace>
+          <BotonEnlace href="/rutina" variant="outlined" fullWidth>
+            Ver mi rutina
+          </BotonEnlace>
+          <BotonEnlace href="/progreso" variant="outlined" fullWidth>
+            Mi progreso
+          </BotonEnlace>
+        </Stack>
       </Stack>
     </Container>
   );

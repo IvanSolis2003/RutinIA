@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import Container from "@mui/material/Container";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
@@ -20,22 +21,7 @@ export default async function AsistentePage() {
   const userId = await obtenerUsuarioId();
 
   if (!userId) {
-    return (
-      <Container maxWidth="sm" sx={{ py: 6 }}>
-        <Stack spacing={3}>
-          <Typography variant="h1" color="primary">
-            Asistente
-          </Typography>
-          <Typography variant="body1" color="text.secondary">
-            Completa el onboarding para que el asistente conozca tu nivel, tu
-            objetivo y tu rutina.
-          </Typography>
-          <BotonEnlace href="/onboarding" variant="contained" fullWidth>
-            Ir al onboarding
-          </BotonEnlace>
-        </Stack>
-      </Container>
-    );
+    redirect("/entrar");
   }
 
   const previos = await prisma.assistantConversation.findMany({

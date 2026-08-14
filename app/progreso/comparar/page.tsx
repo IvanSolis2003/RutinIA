@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import Container from "@mui/material/Container";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
@@ -16,21 +17,7 @@ export default async function CompararPage() {
   const userId = await obtenerUsuarioId();
 
   if (!userId) {
-    return (
-      <Container maxWidth="sm" sx={{ py: 6 }}>
-        <Stack spacing={3}>
-          <Typography variant="h1" color="primary">
-            Comparar
-          </Typography>
-          <Typography variant="body1" color="text.secondary">
-            Completa el onboarding para empezar a registrar tus fotos.
-          </Typography>
-          <BotonEnlace href="/onboarding" variant="contained" fullWidth>
-            Ir al onboarding
-          </BotonEnlace>
-        </Stack>
-      </Container>
-    );
+    redirect("/entrar");
   }
 
   const fotos = await prisma.progressPhoto.findMany({

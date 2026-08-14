@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import Container from "@mui/material/Container";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
@@ -31,21 +31,7 @@ export default async function SesionPage({ params }: PageProps<"/rutina/[dia]">)
   const userId = await obtenerUsuarioId();
 
   if (!userId) {
-    return (
-      <Container maxWidth="sm" sx={{ py: 6 }}>
-        <Stack spacing={3}>
-          <Typography variant="h1" color="primary">
-            {NOMBRE_DIA[dayOfWeek]}
-          </Typography>
-          <Typography variant="body1" color="text.secondary">
-            Necesitamos tus datos antes de registrar un entrenamiento.
-          </Typography>
-          <BotonEnlace href="/onboarding" variant="contained" fullWidth>
-            Ir al onboarding
-          </BotonEnlace>
-        </Stack>
-      </Container>
-    );
+    redirect("/entrar");
   }
 
   const rutina = await prisma.routine.findFirst({

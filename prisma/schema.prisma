@@ -10,15 +10,16 @@ datasource db {
 }
 
 model User {
-  id        String   @id @default(cuid())
-  email     String   @unique
-  name      String?
-  age       Int?
-  heightCm  Int?
-  weightKg  Float?
-  level     String
-  goal      String
-  createdAt DateTime @default(now())
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String?
+  name         String?
+  age          Int?
+  heightCm     Int?
+  weightKg     Float?
+  level        String
+  goal         String
+  createdAt    DateTime @default(now())
 
   equipment     UserEquipment[]
   routines      Routine[]

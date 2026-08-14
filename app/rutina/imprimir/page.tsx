@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import Container from "@mui/material/Container";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
@@ -49,21 +50,7 @@ export default async function ImprimirPage() {
   const userId = await obtenerUsuarioId();
 
   if (!userId) {
-    return (
-      <Container maxWidth="sm" sx={{ py: 6 }}>
-        <Stack spacing={3}>
-          <Typography variant="h1" color="primary">
-            Imprimir rutina
-          </Typography>
-          <Typography variant="body1" color="text.secondary">
-            Completa el onboarding para tener una rutina que imprimir.
-          </Typography>
-          <BotonEnlace href="/onboarding" variant="contained" fullWidth>
-            Ir al onboarding
-          </BotonEnlace>
-        </Stack>
-      </Container>
-    );
+    redirect("/entrar");
   }
 
   const usuario = await prisma.user.findUnique({

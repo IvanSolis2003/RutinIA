@@ -43,17 +43,24 @@ prisma/       schema y migraciones
 public/       iconos y service worker
 ```
 
-## Pendiente de seguridad
+## Autenticacion
 
-El onboarding todavia no tiene autenticacion. La sesion es provisional: una
-cookie `httpOnly` firmada con HMAC sobre `NEXTAUTH_SECRET`, creada al guardar
-el perfil. Sirve para desarrollo, pero **no protege los datos sensibles**
-(fotos de progreso, peso, medidas): cualquiera que conozca un correo puede
-crear sesion sobre ese perfil.
+Login con correo y contraseña en `/entrar`. Las contraseñas se guardan
+hasheadas con `scrypt` de Node (sal aleatoria por usuario, comparacion en
+tiempo constante) en `lib/password.ts`. La sesion es una cookie `httpOnly`
+firmada con HMAC sobre `NEXTAUTH_SECRET`, en `lib/sesion.ts`.
 
-Antes de exponer la app a usuarios reales hay que reemplazarla por NextAuth,
-como indica la seccion 2 del plan. `lib/sesion.ts` concentra toda la logica
-para que el reemplazo sea acotado.
+Todas las rutas exigen sesion y redirigen a `/entrar` sin ella. El registro
+publico no existe a proposito: los usuarios se crean por linea de comandos.
+
+```bash
+node scripts/crear-usuario.ts <correo> <password> [nivel] [objetivo]
+```
+
+Vuelve a correrlo con el mismo correo para cambiar la contraseña.
+
+Sigue pendiente migrar a NextAuth, como indica la seccion 2 del plan, si se
+quiere registro publico o proveedores externos.
 
 ## Grounding de Gemini
 

@@ -1,14 +1,24 @@
+import { redirect } from "next/navigation";
 import Container from "@mui/material/Container";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { prisma } from "@/lib/prisma";
+import { obtenerUsuarioId } from "@/lib/sesion";
 import FormularioOnboarding from "./formulario";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Empezar — RutinIA",
 };
 
 export default async function OnboardingPage() {
+  const userId = await obtenerUsuarioId();
+
+  if (!userId) {
+    redirect("/entrar");
+  }
+
   const equipamiento = await prisma.equipment.findMany({
     select: { id: true, name: true },
     orderBy: { name: "asc" },

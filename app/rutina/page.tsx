@@ -9,6 +9,7 @@ import Typography from "@mui/material/Typography";
 import { prisma } from "@/lib/prisma";
 import { obtenerUsuarioId } from "@/lib/sesion";
 import { detectarEstancamiento, type RegistroHistorico } from "@/lib/progresion";
+import { tieneEquipamiento } from "@/lib/perfil";
 import BotonEnlace from "../boton-enlace";
 import BotonGenerar from "./boton-generar";
 
@@ -33,6 +34,25 @@ export default async function RutinaPage() {
 
   if (!userId) {
     redirect("/entrar");
+  }
+
+  if (!(await tieneEquipamiento(userId))) {
+    return (
+      <Container maxWidth="sm" sx={{ py: 6 }}>
+        <Stack spacing={3}>
+          <Typography variant="h1" color="primary">
+            Tu rutina
+          </Typography>
+          <Typography variant="body1" color="text.secondary">
+            Antes de armarla necesitamos saber tu nivel, tu objetivo y con que
+            equipamiento cuentas. Son tres pasos rapidos.
+          </Typography>
+          <BotonEnlace href="/onboarding" variant="contained" fullWidth>
+            Completar mi perfil
+          </BotonEnlace>
+        </Stack>
+      </Container>
+    );
   }
 
   const rutina = await prisma.routine.findFirst({

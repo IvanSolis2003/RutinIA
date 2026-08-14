@@ -3,8 +3,9 @@
 import { prisma } from "@/lib/prisma";
 import { crearSesion, cerrarSesion } from "@/lib/sesion";
 import { verificarPassword } from "@/lib/password";
+import { tieneEquipamiento } from "@/lib/perfil";
 
-export type Resultado = { ok: true } | { ok: false; error: string };
+export type Resultado = { ok: true; destino: string } | { ok: false; error: string };
 
 const CORREO_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MENSAJE_GENERICO = "Correo o contraseña incorrectos.";
@@ -29,10 +30,12 @@ export async function entrar(email: string, password: string): Promise<Resultado
 
   await crearSesion(usuario.id);
 
-  return { ok: true };
+  const listo = await tieneEquipamiento(usuario.id);
+
+  return { ok: true, destino: listo ? "/rutina" : "/onboarding" };
 }
 
 export async function salir(): Promise<Resultado> {
   await cerrarSesion();
-  return { ok: true };
+  return { ok: true, destino: "/entrar" };
 }

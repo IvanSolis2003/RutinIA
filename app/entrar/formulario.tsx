@@ -21,7 +21,7 @@ export default function FormularioEntrar() {
       const resultado = await entrar(email, password);
 
       if (resultado.ok) {
-        router.push("/rutina");
+        router.push(resultado.destino);
         router.refresh();
       } else {
         setError(resultado.error);

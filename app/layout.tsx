@@ -6,6 +6,7 @@ import CssBaseline from "@mui/material/CssBaseline";
 import { theme } from "./theme";
 import { AZUL_ELECTRICO } from "@/lib/colores";
 import RegistrarServiceWorker from "./registrar-sw";
+import EstadoConexion from "./estado-conexion";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -44,6 +45,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <AppRouterCacheProvider options={{ key: "mui" }}>
           <ThemeProvider theme={theme}>
             <CssBaseline />
+            <EstadoConexion />
             {children}
             <RegistrarServiceWorker />
           </ThemeProvider>

@@ -3,11 +3,12 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { exigirUsuarioId } from "@/lib/sesion";
+import { EQUIPO_PESO_CORPORAL } from "@/lib/opciones";
 import { generarPlan, inicioDeSemana, type EjercicioDisponible } from "@/lib/motor-rutinas";
 
 export type Resultado = { ok: true } | { ok: false; error: string };
 
-export async function generarRutina(): Promise<Resultado> {
+export async function generarRutina(soloPesoCorporal = false): Promise<Resultado> {
   const userId = await exigirUsuarioId();
 
   const usuario = await prisma.user.findUnique({
@@ -25,23 +26,37 @@ export async function generarRutina(): Promise<Resultado> {
 
   const equipmentIds = usuario.equipment.map((e) => e.equipmentId);
 
-  if (equipmentIds.length === 0) {
+  if (!soloPesoCorporal && equipmentIds.length === 0) {
     return { ok: false, error: "Primero elige tu equipamiento en el onboarding." };
   }
 
+  const filtroEquipo = soloPesoCorporal
+    ? { equipment: { name: EQUIPO_PESO_CORPORAL } }
+    : { equipmentId: { in: equipmentIds } };
+
   const disponibles: EjercicioDisponible[] = await prisma.exercise.findMany({
-    where: { equipment: { some: { equipmentId: { in: equipmentIds } } } },
+    where: { equipment: { some: filtroEquipo } },
     select: { id: true, name: true, muscleGroup: true },
   });
 
   if (disponibles.length === 0) {
-    return { ok: false, error: "No hay ejercicios para tu equipamiento." };
+    return {
+      ok: false,
+      error: soloPesoCorporal
+        ? "No hay ejercicios de peso corporal en el catalogo."
+        : "No hay ejercicios para tu equipamiento.",
+    };
   }
 
   const plan = generarPlan(usuario.level, usuario.goal, disponibles);
 
   if (plan.ejercicios.length === 0) {
-    return { ok: false, error: "No pudimos armar una rutina con tu equipamiento." };
+    return {
+      ok: false,
+      error: soloPesoCorporal
+        ? "No pudimos armar una rutina de peso corporal."
+        : "No pudimos armar una rutina con tu equipamiento.",
+    };
   }
 
   await prisma.$transaction([

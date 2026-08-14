@@ -11,6 +11,8 @@ export const OBJETIVOS = [
   { valor: "resistencia", etiqueta: "Resistencia", detalle: "Aguantar mas tiempo" },
 ] as const;
 
+export const EQUIPO_PESO_CORPORAL = "peso corporal";
+
 export const TIPOS_FOTO = [
   { valor: "frente", etiqueta: "De frente" },
   { valor: "perfil", etiqueta: "De perfil" },

@@ -1,10 +1,10 @@
 import Box from "@mui/material/Box";
-import Button from "@mui/material/Button";
 import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
 import Container from "@mui/material/Container";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
+import BotonEnlace from "./boton-enlace";
 
 export default function Home() {
   return (
@@ -23,18 +23,26 @@ export default function Home() {
         <Card>
           <CardContent>
             <Typography variant="h2" gutterBottom>
-              Etapa 0 completada
+              Armamos tu rutina
             </Typography>
             <Typography variant="body2" color="text.secondary">
-              Proyecto inicializado con Next.js, TypeScript, Prisma, MUI,
-              Cloudinary y soporte PWA.
+              Contanos tu nivel, tu objetivo y con que equipamiento cuentas.
+              Nosotros elegimos los ejercicios que te sirven.
             </Typography>
           </CardContent>
         </Card>
 
-        <Button variant="contained" fullWidth disabled>
-          Comenzar onboarding
-        </Button>
+        <Stack spacing={1.5}>
+          <BotonEnlace href="/onboarding" variant="contained" fullWidth>
+            Comenzar
+          </BotonEnlace>
+          <BotonEnlace href="/rutina" variant="outlined" fullWidth>
+            Ver mi rutina
+          </BotonEnlace>
+          <BotonEnlace href="/progreso" variant="outlined" fullWidth>
+            Mi progreso
+          </BotonEnlace>
+        </Stack>
       </Stack>
     </Container>
   );

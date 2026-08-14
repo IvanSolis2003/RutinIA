@@ -1,0 +1,182 @@
+export type EjercicioDisponible = {
+  id: string;
+  name: string;
+  muscleGroup: string;
+};
+
+export const PALABRAS_NO_PRESCRIBIBLES = [
+  "estiramiento",
+  "estiramientos",
+  "stretch",
+  "stretching",
+  "respiracion",
+  "respiración",
+  "breathing",
+  "breath",
+  "movilidad",
+  "mobility",
+  "foam roll",
+  "automasaje",
+  "calentamiento",
+  "warm-up",
+  "warm up",
+  "rotacion de cabeza",
+  "rotación de cabeza",
+  "cat cow",
+  "gato-camello",
+  "gato camello",
+  "postura",
+  "relajacion",
+  "relajación",
+];
+
+export function esPrescribible(nombre: string): boolean {
+  const normalizado = nombre.toLowerCase();
+  return !PALABRAS_NO_PRESCRIBIBLES.some((palabra) => normalizado.includes(palabra));
+}
+
+export type EjercicioPlanificado = {
+  exerciseId: string;
+  dayOfWeek: number;
+  targetSets: number;
+  targetReps: number;
+};
+
+export type Plan = {
+  diasPorSemana: number;
+  ejercicios: EjercicioPlanificado[];
+};
+
+export const DIAS_POR_NIVEL: Record<string, number> = {
+  principiante: 3,
+  intermedio: 4,
+  avanzado: 5,
+};
+
+export const CARGA_POR_OBJETIVO: Record<string, { series: number; repeticiones: number }> = {
+  fuerza: { series: 5, repeticiones: 5 },
+  hipertrofia: { series: 4, repeticiones: 10 },
+  perdida_grasa: { series: 3, repeticiones: 15 },
+  resistencia: { series: 3, repeticiones: 20 },
+};
+
+export const SPLITS: Record<number, string[][]> = {
+  3: [
+    ["pierna", "pecho", "espalda", "hombro", "core"],
+    ["pierna", "espalda", "pecho", "brazo", "core"],
+    ["pierna", "pecho", "espalda", "hombro", "brazo"],
+  ],
+  4: [
+    ["pecho", "espalda", "hombro"],
+    ["pierna", "core"],
+    ["espalda", "pecho", "brazo"],
+    ["pierna", "hombro", "core"],
+  ],
+  5: [
+    ["pecho", "hombro"],
+    ["espalda", "brazo"],
+    ["pierna", "core"],
+    ["hombro", "brazo"],
+    ["pierna", "pecho", "espalda"],
+  ],
+};
+
+export const DIAS_CALENDARIO: Record<number, number[]> = {
+  3: [1, 3, 5],
+  4: [1, 2, 4, 5],
+  5: [1, 2, 3, 5, 6],
+};
+
+function mezclar<T>(lista: T[]): T[] {
+  const copia = [...lista];
+
+  for (let i = copia.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copia[i], copia[j]] = [copia[j], copia[i]];
+  }
+
+  return copia;
+}
+
+function agruparPorMusculo(
+  ejercicios: EjercicioDisponible[]
+): Map<string, EjercicioDisponible[]> {
+  const grupos = new Map<string, EjercicioDisponible[]>();
+
+  for (const ejercicio of ejercicios) {
+    const actual = grupos.get(ejercicio.muscleGroup) ?? [];
+    actual.push(ejercicio);
+    grupos.set(ejercicio.muscleGroup, actual);
+  }
+
+  for (const [grupo, lista] of grupos) {
+    grupos.set(grupo, mezclar(lista));
+  }
+
+  return grupos;
+}
+
+export function generarPlan(
+  nivel: string,
+  objetivo: string,
+  disponibles: EjercicioDisponible[]
+): Plan {
+  const diasPorSemana = DIAS_POR_NIVEL[nivel] ?? DIAS_POR_NIVEL.principiante;
+  const carga = CARGA_POR_OBJETIVO[objetivo] ?? CARGA_POR_OBJETIVO.hipertrofia;
+  const split = SPLITS[diasPorSemana];
+  const calendario = DIAS_CALENDARIO[diasPorSemana];
+  const prescribibles = disponibles.filter((ejercicio) => esPrescribible(ejercicio.name));
+  const porMusculo = agruparPorMusculo(
+    prescribibles.length > 0 ? prescribibles : disponibles
+  );
+  const cursor = new Map<string, number>();
+  const ejercicios: EjercicioPlanificado[] = [];
+
+  for (let indiceDia = 0; indiceDia < split.length; indiceDia++) {
+    const dayOfWeek = calendario[indiceDia];
+    const usadosHoy = new Set<string>();
+
+    for (const grupo of split[indiceDia]) {
+      const pool = porMusculo.get(grupo);
+      if (!pool || pool.length === 0) continue;
+
+      let posicion = cursor.get(grupo) ?? 0;
+      let elegido: EjercicioDisponible | null = null;
+
+      for (let intento = 0; intento < pool.length; intento++) {
+        const candidato = pool[(posicion + intento) % pool.length];
+
+        if (!usadosHoy.has(candidato.id)) {
+          elegido = candidato;
+          posicion = posicion + intento + 1;
+          break;
+        }
+      }
+
+      if (!elegido) continue;
+
+      cursor.set(grupo, posicion);
+      usadosHoy.add(elegido.id);
+
+      ejercicios.push({
+        exerciseId: elegido.id,
+        dayOfWeek,
+        targetSets: carga.series,
+        targetReps: carga.repeticiones,
+      });
+    }
+  }
+
+  return { diasPorSemana, ejercicios };
+}
+
+export function inicioDeSemana(fecha: Date): Date {
+  const copia = new Date(fecha);
+  const dia = copia.getDay();
+  const desplazamiento = dia === 0 ? -6 : 1 - dia;
+
+  copia.setDate(copia.getDate() + desplazamiento);
+  copia.setHours(0, 0, 0, 0);
+
+  return copia;
+}

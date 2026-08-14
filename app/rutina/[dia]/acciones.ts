@@ -1,0 +1,173 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { prisma } from "@/lib/prisma";
+import { exigirUsuarioId } from "@/lib/sesion";
+import {
+  objetivoConDescarga,
+  siguienteObjetivo,
+  type RegistroHistorico,
+} from "@/lib/progresion";
+
+export type RegistroEnviado = {
+  routineExerciseId: string;
+  setsDone: string;
+  repsDone: string;
+  kgUsed: string;
+};
+
+export type Resultado = { ok: true } | { ok: false; error: string };
+
+function aEntero(valor: string, minimo: number, maximo: number): number | null {
+  const numero = Number.parseInt(valor, 10);
+  if (!Number.isFinite(numero) || numero < minimo || numero > maximo) return null;
+  return numero;
+}
+
+function aDecimalOpcional(valor: string, maximo: number): number | null | "invalido" {
+  const limpio = valor.trim();
+  if (limpio === "") return null;
+
+  const numero = Number.parseFloat(limpio.replace(",", "."));
+  if (!Number.isFinite(numero) || numero < 0 || numero > maximo) return "invalido";
+
+  return numero;
+}
+
+export async function registrarSesion(
+  dayOfWeek: number,
+  registros: RegistroEnviado[],
+  notas: string
+): Promise<Resultado> {
+  const userId = await exigirUsuarioId();
+
+  const rutina = await prisma.routine.findFirst({
+    where: { userId, active: true },
+    orderBy: { createdAt: "desc" },
+    include: { exercises: { where: { dayOfWeek: dayOfWeek } } },
+  });
+
+  if (!rutina) {
+    return { ok: false, error: "No tienes una rutina activa." };
+  }
+
+  const porId = new Map(rutina.exercises.map((e) => [e.id, e]));
+  const validados: {
+    routineExercise: (typeof rutina.exercises)[number];
+    setsDone: number;
+    repsDone: number;
+    kgUsed: number | null;
+  }[] = [];
+
+  for (const registro of registros) {
+    const routineExercise = porId.get(registro.routineExerciseId);
+
+    if (!routineExercise) {
+      return { ok: false, error: "Hay un ejercicio que no pertenece a este dia." };
+    }
+
+    const setsDone = aEntero(registro.setsDone, 0, 20);
+    if (setsDone === null) {
+      return { ok: false, error: "Las series tienen que estar entre 0 y 20." };
+    }
+
+    const repsDone = aEntero(registro.repsDone, 0, 100);
+    if (repsDone === null) {
+      return { ok: false, error: "Las repeticiones tienen que estar entre 0 y 100." };
+    }
+
+    const kgUsed = aDecimalOpcional(registro.kgUsed, 500);
+    if (kgUsed === "invalido") {
+      return { ok: false, error: "El peso tiene que estar entre 0 y 500 kg." };
+    }
+
+    validados.push({ routineExercise, setsDone, repsDone, kgUsed });
+  }
+
+  if (validados.length === 0) {
+    return { ok: false, error: "No hay nada que registrar." };
+  }
+
+  const sesion = await prisma.workoutSession.create({
+    data: {
+      userId,
+      routineId: rutina.id,
+      completed: true,
+      notes: notas.trim() || null,
+      logs: {
+        create: validados.map((v) => ({
+          exerciseId: v.routineExercise.exerciseId,
+          setsDone: v.setsDone,
+          repsDone: v.repsDone,
+          kgUsed: v.kgUsed,
+        })),
+      },
+    },
+  });
+
+  for (const v of validados) {
+    const ultimo: RegistroHistorico = {
+      setsDone: v.setsDone,
+      repsDone: v.repsDone,
+      kgUsed: v.kgUsed,
+    };
+
+    const nuevo = siguienteObjetivo(
+      {
+        targetSets: v.routineExercise.targetSets,
+        targetReps: v.routineExercise.targetReps,
+        targetKg: v.routineExercise.targetKg,
+      },
+      ultimo
+    );
+
+    await prisma.routineExercise.update({
+      where: { id: v.routineExercise.id },
+      data: {
+        targetSets: nuevo.targetSets,
+        targetReps: nuevo.targetReps,
+        targetKg: nuevo.targetKg,
+      },
+    });
+  }
+
+  revalidatePath("/rutina");
+  revalidatePath(`/rutina/${dayOfWeek}`);
+
+  return sesion ? { ok: true } : { ok: false, error: "No se pudo guardar la sesion." };
+}
+
+export async function aplicarDescarga(routineExerciseId: string): Promise<Resultado> {
+  const userId = await exigirUsuarioId();
+
+  const objetivo = await prisma.routineExercise.findFirst({
+    where: { id: routineExerciseId, routine: { userId } },
+  });
+
+  if (!objetivo) {
+    return { ok: false, error: "Ese ejercicio no es tuyo." };
+  }
+
+  if (objetivo.targetKg === null || objetivo.targetKg <= 0) {
+    return {
+      ok: false,
+      error: "Este ejercicio es a peso corporal, prueba cambiandolo por otro.",
+    };
+  }
+
+  const conDescarga = objetivoConDescarga({
+    targetSets: objetivo.targetSets,
+    targetReps: objetivo.targetReps,
+    targetKg: objetivo.targetKg,
+  });
+
+  await prisma.routineExercise.update({
+    where: { id: objetivo.id },
+    data: { targetKg: conDescarga.targetKg },
+  });
+
+  revalidatePath("/rutina");
+  revalidatePath(`/rutina/${objetivo.dayOfWeek}`);
+
+  return { ok: true };
+}

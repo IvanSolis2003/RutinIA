@@ -184,6 +184,10 @@ export default async function RutinaPage() {
           </Card>
         ))}
 
+        <BotonEnlace href="/rutina/imprimir" variant="outlined" fullWidth>
+          Exportar a PDF
+        </BotonEnlace>
+
         <BotonGenerar etiqueta="Volver a generar" />
       </Stack>
     </Container>

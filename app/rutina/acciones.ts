@@ -59,7 +59,15 @@ export async function generarRutina(soloPesoCorporal = false): Promise<Resultado
     };
   }
 
+  const descartables = await prisma.routine.findMany({
+    where: { userId, sessions: { none: {} } },
+    select: { id: true },
+  });
+  const idsDescartables = descartables.map((r) => r.id);
+
   await prisma.$transaction([
+    prisma.routineExercise.deleteMany({ where: { routineId: { in: idsDescartables } } }),
+    prisma.routine.deleteMany({ where: { id: { in: idsDescartables } } }),
     prisma.routine.updateMany({ where: { userId, active: true }, data: { active: false } }),
     prisma.routine.create({
       data: {

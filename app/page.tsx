@@ -70,8 +70,8 @@ export default async function Home() {
               <BotonEnlace href="/asistente" variant="outlined" fullWidth>
                 Asistente
               </BotonEnlace>
-              <BotonEnlace href="/onboarding" variant="outlined" fullWidth>
-                Editar mis datos
+              <BotonEnlace href="/perfil" variant="outlined" fullWidth>
+                Mi perfil
               </BotonEnlace>
             </>
           ) : (

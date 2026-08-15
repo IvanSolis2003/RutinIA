@@ -194,6 +194,10 @@ export default async function RutinaPage() {
           Exportar a PDF
         </BotonEnlace>
 
+        <BotonEnlace href="/perfil" variant="outlined" fullWidth>
+          Mi perfil
+        </BotonEnlace>
+
         <BotonGenerar etiqueta="Volver a generar" />
       </Stack>
     </Container>

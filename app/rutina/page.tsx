@@ -50,6 +50,9 @@ export default async function RutinaPage() {
           <BotonEnlace href="/onboarding" variant="contained" fullWidth>
             Completar mi perfil
           </BotonEnlace>
+          <BotonEnlace href="/perfil/equipamiento" variant="outlined" fullWidth>
+            Solo elegir mi equipamiento
+          </BotonEnlace>
         </Stack>
       </Container>
     );
@@ -77,6 +80,9 @@ export default async function RutinaPage() {
             Todavia no armamos tu rutina de la semana.
           </Typography>
           <BotonGenerar etiqueta="Generar mi rutina" />
+          <BotonEnlace href="/perfil/equipamiento" variant="outlined" fullWidth>
+            Cambiar mi equipamiento
+          </BotonEnlace>
         </Stack>
       </Container>
     );

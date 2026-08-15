@@ -119,17 +119,22 @@ export default async function PerfilPage() {
             <Typography variant="h2" gutterBottom>
               Equipamiento
             </Typography>
-            {usuario.equipment.length > 0 ? (
-              <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
-                {usuario.equipment.map((e) => (
-                  <Chip key={e.equipmentId} label={e.equipment.name} size="small" color="primary" />
-                ))}
-              </Box>
-            ) : (
-              <Typography variant="body2" color="text.secondary">
-                Todavia no elegiste equipamiento.
-              </Typography>
-            )}
+            <Stack spacing={1.5}>
+              {usuario.equipment.length > 0 ? (
+                <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
+                  {usuario.equipment.map((e) => (
+                    <Chip key={e.equipmentId} label={e.equipment.name} size="small" color="primary" />
+                  ))}
+                </Box>
+              ) : (
+                <Typography variant="body2" color="text.secondary">
+                  Todavia no elegiste equipamiento.
+                </Typography>
+              )}
+              <BotonEnlace href="/perfil/equipamiento" variant="outlined" fullWidth>
+                Cambiar mi equipamiento
+              </BotonEnlace>
+            </Stack>
           </CardContent>
         </Card>
 
@@ -160,7 +165,7 @@ export default async function PerfilPage() {
 
         <Stack spacing={1.5}>
           <BotonEnlace href="/onboarding" variant="contained" fullWidth>
-            Editar mis datos y equipamiento
+            Editar mis datos personales
           </BotonEnlace>
           <BotonEnlace href="/rutina" variant="outlined" fullWidth>
             Ver mi rutina

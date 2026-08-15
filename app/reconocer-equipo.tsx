@@ -9,7 +9,7 @@ import Chip from "@mui/material/Chip";
 import CircularProgress from "@mui/material/CircularProgress";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import { reconocerEquipamiento } from "./acciones";
+import { reconocerEquipamiento } from "./acciones-equipamiento";
 
 const LADO_MAXIMO = 1024;
 const CALIDAD = 0.8;

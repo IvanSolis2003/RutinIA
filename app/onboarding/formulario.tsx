@@ -14,9 +14,10 @@ import Stepper from "@mui/material/Stepper";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { NIVELES, OBJETIVOS, TIPOS_FOTO } from "@/lib/opciones";
-import { guardarEquipamiento, guardarPerfil, type DatosPerfil } from "./acciones";
+import { guardarPerfil, type DatosPerfil } from "./acciones";
+import { guardarEquipamiento } from "../acciones-equipamiento";
 import SubirFoto from "../subir-foto";
-import ReconocerEquipo from "./reconocer-equipo";
+import ReconocerEquipo from "../reconocer-equipo";
 
 type Equipo = { id: string; name: string };
 

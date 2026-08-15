@@ -3,6 +3,7 @@
 import { prisma } from "@/lib/prisma";
 import { exigirUsuarioId } from "@/lib/sesion";
 import { VALORES_NIVEL, VALORES_OBJETIVO } from "@/lib/opciones";
+import { reconocerEquipamientoEnImagen, type Confianza } from "@/lib/vision";
 
 export type DatosPerfil = {
   name: string;
@@ -61,6 +62,49 @@ export async function guardarPerfil(datos: DatosPerfil): Promise<Resultado> {
   });
 
   return { ok: true };
+}
+
+export type ResultadoReconocer =
+  | { ok: true; equipmentIds: string[]; nombres: string[]; confianza: Confianza }
+  | { ok: false; error: string };
+
+const TIPOS_IMAGEN = ["image/jpeg", "image/png", "image/webp"];
+const PESO_MAXIMO_BASE64 = 4_000_000;
+
+export async function reconocerEquipamiento(
+  imagenBase64: string,
+  tipoMime: string
+): Promise<ResultadoReconocer> {
+  await exigirUsuarioId();
+
+  if (!TIPOS_IMAGEN.includes(tipoMime)) {
+    return { ok: false, error: "Formato de imagen no soportado." };
+  }
+
+  if (imagenBase64.length > PESO_MAXIMO_BASE64) {
+    return { ok: false, error: "La foto es demasiado pesada. Prueba con otra." };
+  }
+
+  const catalogo = await prisma.equipment.findMany({ select: { id: true, name: true } });
+  const nombres = catalogo.map((e) => e.name);
+
+  const analisis = await reconocerEquipamientoEnImagen(imagenBase64, tipoMime, nombres);
+
+  if (!analisis.ok) {
+    return { ok: false, error: analisis.error };
+  }
+
+  const porNombre = new Map(catalogo.map((e) => [e.name, e.id]));
+  const equipmentIds = analisis.equipamiento
+    .map((nombre) => porNombre.get(nombre))
+    .filter((id): id is string => Boolean(id));
+
+  return {
+    ok: true,
+    equipmentIds,
+    nombres: analisis.equipamiento,
+    confianza: analisis.confianza,
+  };
 }
 
 export async function guardarEquipamiento(equipmentIds: string[]): Promise<Resultado> {

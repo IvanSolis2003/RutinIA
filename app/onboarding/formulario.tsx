@@ -16,6 +16,7 @@ import Typography from "@mui/material/Typography";
 import { NIVELES, OBJETIVOS, TIPOS_FOTO } from "@/lib/opciones";
 import { guardarEquipamiento, guardarPerfil, type DatosPerfil } from "./acciones";
 import SubirFoto from "../subir-foto";
+import ReconocerEquipo from "./reconocer-equipo";
 
 type Equipo = { id: string; name: string };
 
@@ -48,6 +49,10 @@ export default function FormularioOnboarding({ equipamiento }: Props) {
     setEquipos((previos) =>
       previos.includes(id) ? previos.filter((x) => x !== id) : [...previos, id]
     );
+  }
+
+  function agregarEquipos(ids: string[]) {
+    setEquipos((previos) => [...new Set([...previos, ...ids])]);
   }
 
   function confirmarPerfil() {
@@ -158,6 +163,8 @@ export default function FormularioOnboarding({ equipamiento }: Props) {
               />
             ))}
           </Box>
+          <ReconocerEquipo onDetectado={agregarEquipos} />
+
           <Stack direction="row" spacing={2}>
             <Button variant="outlined" onClick={() => setPaso(0)} fullWidth>
               Atras

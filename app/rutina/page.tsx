@@ -200,6 +200,10 @@ export default async function RutinaPage() {
           Exportar a PDF
         </BotonEnlace>
 
+        <BotonEnlace href="/perfil/equipamiento" variant="outlined" fullWidth>
+          Cambiar mi equipamiento
+        </BotonEnlace>
+
         <BotonEnlace href="/perfil" variant="outlined" fullWidth>
           Mi perfil
         </BotonEnlace>

@@ -11,11 +11,13 @@ import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { aplicarDescarga, registrarSesion, type RegistroEnviado } from "./acciones";
+import MiniaturaEjercicio from "../../miniatura-ejercicio";
 
 export type EjercicioDelDia = {
   id: string;
   nombre: string;
   grupo: string;
+  imagen: string | null;
   targetSets: number;
   targetReps: number;
   targetKg: number | null;
@@ -86,9 +88,17 @@ export default function FormularioSesion({ dayOfWeek, ejercicios }: Props) {
           <CardContent>
             <Stack spacing={2}>
               <Stack spacing={1}>
-                <Typography variant="body1" sx={{ fontWeight: 600 }}>
-                  {ejercicio.nombre}
-                </Typography>
+                <Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>
+                  <MiniaturaEjercicio
+                    url={ejercicio.imagen}
+                    nombre={ejercicio.nombre}
+                    grupo={ejercicio.grupo}
+                    lado={60}
+                  />
+                  <Typography variant="body1" sx={{ fontWeight: 600 }}>
+                    {ejercicio.nombre}
+                  </Typography>
+                </Stack>
                 <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", gap: 1 }}>
                   <Chip label={ejercicio.grupo} size="small" variant="outlined" />
                   <Chip

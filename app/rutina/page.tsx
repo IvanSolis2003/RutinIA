@@ -11,6 +11,7 @@ import { obtenerUsuarioId } from "@/lib/sesion";
 import { detectarEstancamiento, type RegistroHistorico } from "@/lib/progresion";
 import { tieneEquipamiento } from "@/lib/perfil";
 import BotonEnlace from "../boton-enlace";
+import MiniaturaEjercicio from "../miniatura-ejercicio";
 import BotonGenerar from "./boton-generar";
 
 export const dynamic = "force-dynamic";
@@ -64,7 +65,7 @@ export default async function RutinaPage() {
     include: {
       exercises: {
         orderBy: [{ dayOfWeek: "asc" }],
-        include: { exercise: { select: { name: true, muscleGroup: true } } },
+        include: { exercise: { select: { name: true, muscleGroup: true, imageUrl: true } } },
       },
     },
   });
@@ -157,19 +158,26 @@ export default async function RutinaPage() {
                       spacing={2}
                       sx={{ justifyContent: "space-between", alignItems: "center" }}
                     >
-                      <Stack spacing={0.5}>
-                        <Typography variant="body1">
-                          {ejercicio.exercise.name}
-                        </Typography>
-                        <Stack direction="row" spacing={0.5} sx={{ flexWrap: "wrap", gap: 0.5 }}>
-                          <Chip
-                            label={ejercicio.exercise.muscleGroup}
-                            size="small"
-                            variant="outlined"
-                          />
-                          {estancado && (
-                            <Chip label="Estancado" size="small" color="warning" />
-                          )}
+                      <Stack direction="row" spacing={1.5} sx={{ alignItems: "center", minWidth: 0 }}>
+                        <MiniaturaEjercicio
+                          url={ejercicio.exercise.imageUrl}
+                          nombre={ejercicio.exercise.name}
+                          grupo={ejercicio.exercise.muscleGroup}
+                        />
+                        <Stack spacing={0.5} sx={{ minWidth: 0 }}>
+                          <Typography variant="body1">
+                            {ejercicio.exercise.name}
+                          </Typography>
+                          <Stack direction="row" spacing={0.5} sx={{ flexWrap: "wrap", gap: 0.5 }}>
+                            <Chip
+                              label={ejercicio.exercise.muscleGroup}
+                              size="small"
+                              variant="outlined"
+                            />
+                            {estancado && (
+                              <Chip label="Estancado" size="small" color="warning" />
+                            )}
+                          </Stack>
                         </Stack>
                       </Stack>
                       <Typography

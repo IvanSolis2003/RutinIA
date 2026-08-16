@@ -48,10 +48,12 @@ model UserEquipment {
 
 model Exercise {
   id          String  @id @default(cuid())
+  wgerId      Int?    @unique
   name        String
   muscleGroup String
   description String?
   videoUrl    String?
+  imageUrl    String?
 
   equipment        ExerciseEquipment[]
   routineExercises RoutineExercise[]

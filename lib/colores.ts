@@ -5,3 +5,5 @@ export const GRIS_CLARO = "#F5F7FA";
 export const GRIS_BORDE = "#E3E8EF";
 export const TEXTO_PRINCIPAL = "#1A1F2B";
 export const TEXTO_SECUNDARIO = "#5A6478";
+export const VERDE_LOGRO = "#16A34A";
+export const VERDE_LOGRO_FONDO = "#E7F6EC";

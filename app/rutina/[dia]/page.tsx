@@ -48,7 +48,7 @@ export default async function SesionPage({ params }: PageProps<"/rutina/[dia]">)
     return (
       <Container maxWidth="sm" sx={{ py: 6 }}>
         <Stack spacing={3}>
-          <Typography variant="h1" color="primary">
+          <Typography variant="h1">
             {NOMBRE_DIA[dayOfWeek]}
           </Typography>
           <Typography variant="body1" color="text.secondary">
@@ -104,7 +104,7 @@ export default async function SesionPage({ params }: PageProps<"/rutina/[dia]">)
     <Container maxWidth="sm" sx={{ py: 5 }}>
       <Stack spacing={3}>
         <Stack spacing={1}>
-          <Typography variant="h1" color="primary">
+          <Typography variant="h1">
             {NOMBRE_DIA[dayOfWeek]}
           </Typography>
           <Typography variant="body2" color="text.secondary">

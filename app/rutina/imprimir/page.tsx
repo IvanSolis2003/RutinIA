@@ -73,7 +73,7 @@ export default async function ImprimirPage() {
     return (
       <Container maxWidth="sm" sx={{ py: 6 }}>
         <Stack spacing={3}>
-          <Typography variant="h1" color="primary">
+          <Typography variant="h1">
             Imprimir rutina
           </Typography>
           <Typography variant="body1" color="text.secondary">

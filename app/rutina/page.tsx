@@ -40,7 +40,7 @@ export default async function RutinaPage() {
     return (
       <Container maxWidth="sm" sx={{ py: 6 }}>
         <Stack spacing={3}>
-          <Typography variant="h1" color="primary">
+          <Typography variant="h1">
             Tu rutina
           </Typography>
           <Typography variant="body1" color="text.secondary">
@@ -73,7 +73,7 @@ export default async function RutinaPage() {
     return (
       <Container maxWidth="sm" sx={{ py: 6 }}>
         <Stack spacing={3}>
-          <Typography variant="h1" color="primary">
+          <Typography variant="h1">
             Tu rutina
           </Typography>
           <Typography variant="body1" color="text.secondary">
@@ -128,7 +128,7 @@ export default async function RutinaPage() {
     <Container maxWidth="sm" sx={{ py: 5 }}>
       <Stack spacing={3}>
         <Stack spacing={1}>
-          <Typography variant="h1" color="primary">
+          <Typography variant="h1">
             Tu rutina
           </Typography>
           <Typography variant="body2" color="text.secondary">

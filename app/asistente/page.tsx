@@ -5,7 +5,6 @@ import Typography from "@mui/material/Typography";
 import { prisma } from "@/lib/prisma";
 import { obtenerUsuarioId } from "@/lib/sesion";
 import { LIMITE_DIARIO } from "@/lib/gemini";
-import BotonEnlace from "../boton-enlace";
 import Chat, { type Mensaje } from "./chat";
 import { contarUsadosHoy } from "./acciones";
 
@@ -51,9 +50,6 @@ export default async function AsistentePage() {
 
         <Chat historial={historial} restantesIniciales={Math.max(0, LIMITE_DIARIO - usados)} />
 
-        <BotonEnlace href="/rutina" variant="outlined" fullWidth>
-          Volver a mi rutina
-        </BotonEnlace>
       </Stack>
     </Container>
   );

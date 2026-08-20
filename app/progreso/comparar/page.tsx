@@ -36,9 +36,6 @@ export default async function CompararPage() {
             Necesitas al menos dos fotos para comparar. Sacate una nueva y vuelve
             en unas semanas.
           </Typography>
-          <BotonEnlace href="/progreso" variant="contained" fullWidth>
-            Volver a mi progreso
-          </BotonEnlace>
         </Stack>
       </Container>
     );

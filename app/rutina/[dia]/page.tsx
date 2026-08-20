@@ -5,7 +5,6 @@ import Typography from "@mui/material/Typography";
 import { prisma } from "@/lib/prisma";
 import { obtenerUsuarioId } from "@/lib/sesion";
 import { detectarEstancamiento, type RegistroHistorico } from "@/lib/progresion";
-import BotonEnlace from "../../boton-enlace";
 import FormularioSesion from "./formulario-sesion";
 
 export const dynamic = "force-dynamic";
@@ -55,9 +54,6 @@ export default async function SesionPage({ params }: PageProps<"/rutina/[dia]">)
           <Typography variant="body1" color="text.secondary">
             Este dia no tiene ejercicios en tu rutina activa.
           </Typography>
-          <BotonEnlace href="/rutina" variant="contained" fullWidth>
-            Volver a la rutina
-          </BotonEnlace>
         </Stack>
       </Container>
     );

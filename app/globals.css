@@ -8,3 +8,7 @@ a {
   color: inherit;
   text-decoration: none;
 }
+
+:root {
+  --fondo-grafico: #ffffff;
+}

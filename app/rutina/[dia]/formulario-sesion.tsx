@@ -182,9 +182,6 @@ export default function FormularioSesion({ dayOfWeek, ejercicios }: Props) {
       <Button variant="contained" onClick={guardar} disabled={pendiente} fullWidth>
         {pendiente ? "Guardando..." : "Guardar entrenamiento"}
       </Button>
-      <Button variant="outlined" onClick={() => router.push("/rutina")} fullWidth>
-        Volver a la rutina
-      </Button>
     </Stack>
   );
 }

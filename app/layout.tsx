@@ -7,6 +7,7 @@ import { theme } from "./theme";
 import { AZUL_ELECTRICO } from "@/lib/colores";
 import RegistrarServiceWorker from "./registrar-sw";
 import EstadoConexion from "./estado-conexion";
+import Navegacion from "./navegacion";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -46,7 +47,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <ThemeProvider theme={theme}>
             <CssBaseline />
             <EstadoConexion />
-            {children}
+            <div style={{ paddingBottom: "calc(64px + env(safe-area-inset-bottom))" }}>
+              {children}
+            </div>
+            <Navegacion />
             <RegistrarServiceWorker />
           </ThemeProvider>
         </AppRouterCacheProvider>

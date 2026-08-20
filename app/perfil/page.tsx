@@ -81,7 +81,7 @@ export default async function PerfilPage() {
     <Container maxWidth="sm" sx={{ py: 5 }}>
       <Stack spacing={3}>
         <Stack spacing={1}>
-          <Typography variant="h1" color="primary">
+          <Typography variant="h1">
             Mi perfil
           </Typography>
           <Typography variant="body2" color="text.secondary">

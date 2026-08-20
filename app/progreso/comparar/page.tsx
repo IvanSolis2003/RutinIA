@@ -29,7 +29,7 @@ export default async function CompararPage() {
     return (
       <Container maxWidth="sm" sx={{ py: 6 }}>
         <Stack spacing={3}>
-          <Typography variant="h1" color="primary">
+          <Typography variant="h1">
             Comparar
           </Typography>
           <Typography variant="body1" color="text.secondary">
@@ -53,7 +53,7 @@ export default async function CompararPage() {
     <Container maxWidth="sm" sx={{ py: 5 }}>
       <Stack spacing={3}>
         <Stack spacing={1}>
-          <Typography variant="h1" color="primary">
+          <Typography variant="h1">
             Comparar
           </Typography>
           <Typography variant="body2" color="text.secondary">

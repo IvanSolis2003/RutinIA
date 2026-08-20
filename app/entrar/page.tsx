@@ -35,7 +35,7 @@ export default async function EntrarPage() {
               style={{ width: "100%", height: "auto" }}
             />
           </Box>
-          <Typography variant="h1" color="primary">
+          <Typography variant="h1">
             RutinIA
           </Typography>
           <Typography variant="body2" color="text.secondary">

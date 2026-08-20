@@ -5,6 +5,7 @@ import {
   AZUL_ELECTRICO,
   AZUL_ELECTRICO_CLARO,
   AZUL_ELECTRICO_OSCURO,
+  VERDE_LOGRO,
   GRIS_BORDE,
   GRIS_CLARO,
   TEXTO_PRINCIPAL,
@@ -23,6 +24,10 @@ export const theme = createTheme({
     secondary: {
       main: "#00BFA5",
     },
+    success: {
+      main: VERDE_LOGRO,
+      contrastText: "#FFFFFF",
+    },
     background: {
       default: GRIS_CLARO,
       paper: "#FFFFFF",
@@ -34,8 +39,12 @@ export const theme = createTheme({
   },
   typography: {
     fontFamily: "var(--font-geist-sans), system-ui, sans-serif",
-    h1: { fontSize: "2rem", fontWeight: 700 },
-    h2: { fontSize: "1.5rem", fontWeight: 700 },
+    h1: { fontSize: "1.875rem", fontWeight: 750, letterSpacing: "-0.025em", lineHeight: 1.15 },
+    h2: { fontSize: "1.25rem", fontWeight: 700, letterSpacing: "-0.012em", lineHeight: 1.3 },
+    h3: { fontSize: "1.0625rem", fontWeight: 650, letterSpacing: "-0.006em" },
+    subtitle1: { fontSize: "1rem", fontWeight: 650 },
+    subtitle2: { fontSize: "0.9375rem", fontWeight: 650 },
+    caption: { letterSpacing: "0.01em" },
     button: { textTransform: "none", fontWeight: 600 },
   },
   shape: {

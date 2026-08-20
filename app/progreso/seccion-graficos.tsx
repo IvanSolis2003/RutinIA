@@ -5,6 +5,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { prisma } from "@/lib/prisma";
 import { contarPorSemana, ultimasSemanas } from "@/lib/resumen";
+import EstadoVacio from "../estado-vacio";
 import GraficoBarras from "./grafico-barras";
 import GraficoLinea, { type Punto } from "./grafico-linea";
 
@@ -84,18 +85,11 @@ export default async function SeccionGraficos({ userId }: { userId: string }) {
 
   if (!hayEntrenamientos && pesoCorporal.length < 2) {
     return (
-      <Card>
-        <CardContent>
-          <Stack spacing={1}>
-            <Typography variant="h2">Tu evolucion</Typography>
-            <Typography variant="body2" color="text.secondary">
-              Todavia no hay nada que graficar. Registra un par de
-              entrenamientos y sacate fotos con tu peso: cuando haya dos
-              mediciones, aqui vas a ver como progresas.
-            </Typography>
-          </Stack>
-        </CardContent>
-      </Card>
+      <EstadoVacio
+        icono="grafico"
+        titulo="Todavia no hay nada que graficar"
+        texto="Registra un par de entrenamientos y sacate fotos con tu peso. Cuando haya dos mediciones vas a ver aqui como progresas."
+      />
     );
   }
 

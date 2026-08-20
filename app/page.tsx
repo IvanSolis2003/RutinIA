@@ -20,6 +20,7 @@ import {
 import BotonEnlace from "./boton-enlace";
 import MiniaturaEjercicio from "./miniatura-ejercicio";
 import MarcaIasmtech from "./marca-iasmtech";
+import { VERDE_LOGRO } from "@/lib/colores";
 
 export const dynamic = "force-dynamic";
 
@@ -33,14 +34,14 @@ const NOMBRE_DIA: Record<number, string> = {
   7: "Domingo",
 };
 
-function Metrica({ rotulo, valor, sufijo }: { rotulo: string; valor: string; sufijo?: string }) {
+function Metrica({ rotulo, valor, sufijo, acento }: { rotulo: string; valor: string; sufijo?: string; acento?: string }) {
   return (
     <Card sx={{ flex: 1 }}>
       <CardContent sx={{ py: 1.75, "&:last-child": { pb: 1.75 } }}>
         <Typography variant="caption" color="text.secondary">
           {rotulo}
         </Typography>
-        <Typography variant="h2" sx={{ fontSize: "1.5rem", lineHeight: 1.2, mt: 0.25 }}>
+        <Typography variant="h2" sx={{ fontSize: "1.5rem", lineHeight: 1.2, mt: 0.25, color: acento }}>
           {valor}
           {sufijo && (
             <Typography component="span" variant="caption" color="text.secondary" sx={{ ml: 0.5 }}>
@@ -77,7 +78,7 @@ export default async function Home() {
     return (
       <Container maxWidth="sm" sx={{ py: 6 }}>
         <Stack spacing={3}>
-          <Typography variant="h1" color="primary">
+          <Typography variant="h1">
             RutinIA
           </Typography>
           <Card>
@@ -115,7 +116,7 @@ export default async function Home() {
     return (
       <Container maxWidth="sm" sx={{ py: 6 }}>
         <Stack spacing={3}>
-          <Typography variant="h1" color="primary">
+          <Typography variant="h1">
             RutinIA
           </Typography>
           <Typography variant="body1" color="text.secondary">
@@ -158,7 +159,7 @@ export default async function Home() {
           <Typography variant="caption" color="text.secondary">
             {ahora.toLocaleDateString("es-CL", { weekday: "long", day: "numeric", month: "long" })}
           </Typography>
-          <Typography variant="h1" color="primary" sx={{ fontSize: "1.9rem", lineHeight: 1.1 }}>
+          <Typography variant="h1">
             {yaEntreneHoy
               ? "Listo por hoy"
               : esHoy
@@ -211,7 +212,7 @@ export default async function Home() {
         </Card>
 
         <Stack direction="row" spacing={1.5}>
-          <Metrica rotulo="Racha" valor={String(racha)} sufijo={racha === 1 ? "sem" : "sem"} />
+          <Metrica rotulo="Racha" valor={String(racha)} sufijo="sem" acento={racha > 0 ? VERDE_LOGRO : undefined} />
           <Metrica rotulo="Esta semana" valor={`${hechasEstaSemana}/${dias.length}`} />
         </Stack>
 

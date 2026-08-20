@@ -14,6 +14,7 @@ import { TIPOS_FOTO } from "@/lib/opciones";
 import { DIAS_ENTRE_FOTOS, claveDeDia, diasDesde, tocaSacarseFoto } from "@/lib/fotos";
 import BotonEnlace from "../boton-enlace";
 import SubirFoto from "../subir-foto";
+import SeccionGraficos from "./seccion-graficos";
 
 export const dynamic = "force-dynamic";
 
@@ -70,6 +71,9 @@ export default async function ProgresoPage() {
               : "Sacate tu primera foto de frente y de perfil para tener con que comparar mas adelante."}
           </Alert>
         )}
+
+        <SeccionGraficos userId={userId} />
+
 
         {fechas.length >= 2 && (
           <BotonEnlace href="/progreso/comparar" variant="contained" fullWidth>

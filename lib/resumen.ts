@@ -61,3 +61,37 @@ export function calcularRacha(fechas: Date[], ahora: Date = new Date()): number 
 
   return racha;
 }
+
+export type Semana = { inicio: Date; etiqueta: string };
+
+export function ultimasSemanas(cuantas: number, ahora: Date = new Date()): Semana[] {
+  const UNA_SEMANA = 7 * 24 * 60 * 60 * 1000;
+  const actual = inicioDeSemanaDe(ahora);
+  const salida: Semana[] = [];
+
+  for (let i = cuantas - 1; i >= 0; i--) {
+    const inicio = new Date(actual.getTime() - i * UNA_SEMANA);
+    salida.push({
+      inicio,
+      etiqueta: `${inicio.getDate()}/${inicio.getMonth() + 1}`,
+    });
+  }
+
+  return salida;
+}
+
+export function contarPorSemana(fechas: Date[], semanas: Semana[]): number[] {
+  const UNA_SEMANA = 7 * 24 * 60 * 60 * 1000;
+
+  return semanas.map((semana) => {
+    const fin = semana.inicio.getTime() + UNA_SEMANA;
+    const dias = new Set<string>();
+
+    for (const fecha of fechas) {
+      const t = fecha.getTime();
+      if (t >= semana.inicio.getTime() && t < fin) dias.add(fecha.toDateString());
+    }
+
+    return dias.size;
+  });
+}

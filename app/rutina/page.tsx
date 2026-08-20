@@ -80,9 +80,6 @@ export default async function RutinaPage() {
             Todavia no armamos tu rutina de la semana.
           </Typography>
           <BotonGenerar etiqueta="Generar mi rutina" />
-          <BotonEnlace href="/perfil/equipamiento" variant="outlined" fullWidth>
-            Cambiar mi equipamiento
-          </BotonEnlace>
         </Stack>
       </Container>
     );
@@ -202,17 +199,6 @@ export default async function RutinaPage() {
             </CardContent>
           </Card>
         ))}
-
-        <BotonEnlace href="/rutina/imprimir" variant="outlined" fullWidth>
-          Exportar a PDF
-        </BotonEnlace>
-
-        <BotonEnlace href="/perfil/equipamiento" variant="outlined" fullWidth>
-          Cambiar mi equipamiento
-        </BotonEnlace>
-
-
-        <BotonGenerar etiqueta="Volver a generar" />
       </Stack>
     </Container>
   );

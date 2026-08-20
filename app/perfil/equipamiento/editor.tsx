@@ -163,14 +163,6 @@ export default function EditorEquipamiento({
         {pendiente ? "Guardando..." : "Guardar equipamiento"}
       </Button>
 
-      <Button
-        variant="outlined"
-        onClick={() => router.push("/perfil")}
-        disabled={pendiente}
-        fullWidth
-      >
-        Volver a mi perfil
-      </Button>
     </Stack>
   );
 }

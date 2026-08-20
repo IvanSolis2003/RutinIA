@@ -3,7 +3,6 @@ import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
 import Chip from "@mui/material/Chip";
 import Container from "@mui/material/Container";
-import Divider from "@mui/material/Divider";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { prisma } from "@/lib/prisma";
@@ -145,7 +144,7 @@ export default async function RutinaPage() {
               <Typography variant="h2" gutterBottom>
                 {NOMBRE_DIA[dia]}
               </Typography>
-              <Stack divider={<Divider flexItem />} spacing={1.5}>
+              <Stack spacing={1.5} sx={{ "& > :not(:last-child)": { borderBottom: "1px solid", borderColor: "divider", pb: 1 } }}>
                 {porDia.get(dia)!.map((ejercicio) => {
                   const estancado = detectarEstancamiento(
                     historialPorEjercicio.get(ejercicio.exerciseId) ?? []
@@ -212,9 +211,6 @@ export default async function RutinaPage() {
           Cambiar mi equipamiento
         </BotonEnlace>
 
-        <BotonEnlace href="/perfil" variant="outlined" fullWidth>
-          Mi perfil
-        </BotonEnlace>
 
         <BotonGenerar etiqueta="Volver a generar" />
       </Stack>

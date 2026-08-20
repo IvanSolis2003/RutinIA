@@ -94,7 +94,7 @@ export default async function PerfilPage() {
             <Typography variant="h2" gutterBottom>
               Datos personales
             </Typography>
-            <Stack divider={<Divider flexItem />} spacing={1}>
+            <Stack spacing={1} sx={{ "& > :not(:last-child)": { borderBottom: "1px solid", borderColor: "divider", pb: 1 } }}>
               {datos.map((dato) => (
                 <Stack
                   key={dato.rotulo}
@@ -143,7 +143,7 @@ export default async function PerfilPage() {
             <Typography variant="h2" gutterBottom>
               Tu actividad
             </Typography>
-            <Stack divider={<Divider flexItem />} spacing={1}>
+            <Stack spacing={1} sx={{ "& > :not(:last-child)": { borderBottom: "1px solid", borderColor: "divider", pb: 1 } }}>
               {resumen.map((dato) => (
                 <Stack
                   key={dato.rotulo}
@@ -166,9 +166,6 @@ export default async function PerfilPage() {
         <Stack spacing={1.5}>
           <BotonEnlace href="/onboarding" variant="contained" fullWidth>
             Editar mis datos personales
-          </BotonEnlace>
-          <BotonEnlace href="/rutina" variant="outlined" fullWidth>
-            Ver mi rutina
           </BotonEnlace>
         </Stack>
 

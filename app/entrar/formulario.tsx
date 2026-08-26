@@ -7,6 +7,7 @@ import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import { entrar } from "./acciones";
+import BotonEnlace from "../boton-enlace";
 
 export default function FormularioEntrar() {
   const router = useRouter();
@@ -59,6 +60,9 @@ export default function FormularioEntrar() {
       <Button type="submit" variant="contained" disabled={pendiente} fullWidth>
         {pendiente ? "Entrando..." : "Entrar"}
       </Button>
+      <BotonEnlace href="/registro" variant="text" fullWidth>
+        Crear una cuenta
+      </BotonEnlace>
     </Stack>
   );
 }

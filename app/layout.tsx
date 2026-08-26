@@ -8,6 +8,8 @@ import { AZUL_ELECTRICO } from "@/lib/colores";
 import RegistrarServiceWorker from "./registrar-sw";
 import EstadoConexion from "./estado-conexion";
 import Marco from "./marco";
+import { prisma } from "@/lib/prisma";
+import { obtenerUsuarioId } from "@/lib/sesion";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -39,7 +41,12 @@ export const viewport: Viewport = {
   maximumScale: 5,
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const userId = await obtenerUsuarioId();
+  const yo = userId
+    ? await prisma.user.findUnique({ where: { id: userId }, select: { esAdmin: true } })
+    : null;
+
   return (
     <html lang="es" className={`${geistSans.variable} ${geistMono.variable}`}>
       <body>
@@ -47,7 +54,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <ThemeProvider theme={theme}>
             <CssBaseline />
             <EstadoConexion />
-            <Marco>{children}</Marco>
+            <Marco esAdmin={yo?.esAdmin ?? false}>{children}</Marco>
             <RegistrarServiceWorker />
           </ThemeProvider>
         </AppRouterCacheProvider>

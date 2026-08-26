@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { crearSesion, cerrarSesion } from "@/lib/sesion";
 import { verificarPassword } from "@/lib/password";
 import { tieneEquipamiento } from "@/lib/perfil";
+import { estadoDe, MENSAJE_POR_ESTADO } from "@/lib/cuentas";
 
 export type Resultado = { ok: true; destino: string } | { ok: false; error: string };
 
@@ -19,13 +20,21 @@ export async function entrar(email: string, password: string): Promise<Resultado
 
   const usuario = await prisma.user.findUnique({
     where: { email: limpio },
-    select: { id: true, passwordHash: true },
+    select: { id: true, passwordHash: true, emailVerificado: true, aprobado: true },
   });
 
   const coincide = await verificarPassword(password, usuario?.passwordHash ?? null);
 
   if (!usuario || !coincide) {
     return { ok: false, error: MENSAJE_GENERICO };
+  }
+
+  // La credencial es correcta: recien aqui podemos hablar del estado de la cuenta
+  // sin filtrarle a un desconocido que ese correo existe.
+  const estado = estadoDe(usuario);
+
+  if (estado !== "lista") {
+    return { ok: false, error: MENSAJE_POR_ESTADO[estado] };
   }
 
   await crearSesion(usuario.id);

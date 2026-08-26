@@ -95,7 +95,7 @@ function titulo(ruta: string): string {
   return activo?.etiqueta ?? "RutinIA";
 }
 
-export default function Marco({ children }: { children: React.ReactNode }) {
+export default function Marco({ children, esAdmin }: { children: React.ReactNode; esAdmin?: boolean }) {
   const ruta = usePathname();
   const router = useRouter();
   const tema = useTheme();
@@ -159,6 +159,13 @@ export default function Marco({ children }: { children: React.ReactNode }) {
       <Divider sx={{ my: 1, mx: 2 }} />
 
       <List sx={{ px: 0 }}>{SECUNDARIOS.map(enlace)}</List>
+      {esAdmin &&
+        enlace({
+          href: "/admin",
+          etiqueta: "Cuentas",
+          coincide: (r) => r.startsWith("/admin"),
+          icono: <Icono><circle cx="9" cy="8" r="3.2" /><path d="M3 19a6 6 0 0 1 12 0" /><path d="M17 11h4M19 9v4" /></Icono>,
+        })}
 
       <Divider sx={{ my: 1, mx: 2 }} />
 

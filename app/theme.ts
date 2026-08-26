@@ -5,8 +5,9 @@ import {
   AZUL_ELECTRICO,
   AZUL_ELECTRICO_CLARO,
   AZUL_ELECTRICO_OSCURO,
+  AZUL_TEXTO,
+  SOMBRA_TARJETA,
   VERDE_LOGRO,
-  GRIS_BORDE,
   GRIS_CLARO,
   TEXTO_PRINCIPAL,
   TEXTO_SECUNDARIO,
@@ -58,6 +59,9 @@ export const theme = createTheme({
       },
       styleOverrides: {
         root: {
+          "&.MuiButton-outlined, &.MuiButton-text": {
+            color: AZUL_TEXTO,
+          },
           minHeight: 48,
           paddingInline: 24,
         },
@@ -69,7 +73,8 @@ export const theme = createTheme({
       },
       styleOverrides: {
         root: {
-          border: `1px solid ${GRIS_BORDE}`,
+          border: "1px solid transparent",
+          boxShadow: SOMBRA_TARJETA,
         },
       },
     },

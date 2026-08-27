@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
-import { exigirUsuarioId } from "@/lib/sesion";
+import { exigirUsuarioId, cerrarSesionesDe } from "@/lib/sesion";
 import { enviarCorreo, plantillaAprobacion } from "@/lib/correo";
 
 export type Resultado = { ok: true; aviso: string } | { ok: false; error: string };
@@ -77,7 +77,14 @@ export async function revocarCuenta(id: string): Promise<Resultado> {
   }
 
   await prisma.user.update({ where: { id }, data: { aprobado: false } });
+  const cerradas = await cerrarSesionesDe(id);
   revalidatePath("/admin");
 
-  return { ok: true, aviso: `${cuenta.email} quedo sin acceso.` };
+  return {
+    ok: true,
+    aviso:
+      cerradas > 0
+        ? `${cuenta.email} quedo sin acceso y se cerraron sus sesiones abiertas.`
+        : `${cuenta.email} quedo sin acceso.`,
+  };
 }

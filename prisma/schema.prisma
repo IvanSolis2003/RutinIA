@@ -31,6 +31,19 @@ model User {
   sessions      WorkoutSession[]
   photos        ProgressPhoto[]
   conversations AssistantConversation[]
+  authSessions  AuthSession[]
+}
+
+model AuthSession {
+  id        String   @id
+  userId    String
+  createdAt DateTime @default(now())
+  expiraEn  DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiraEn])
 }
 
 model Equipment {

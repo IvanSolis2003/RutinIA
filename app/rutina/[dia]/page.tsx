@@ -5,6 +5,7 @@ import Typography from "@mui/material/Typography";
 import { prisma } from "@/lib/prisma";
 import { obtenerUsuarioId } from "@/lib/sesion";
 import { detectarEstancamiento, type RegistroHistorico } from "@/lib/progresion";
+import { descansoDe } from "@/lib/descanso";
 import FormularioSesion from "./formulario-sesion";
 
 export const dynamic = "force-dynamic";
@@ -32,6 +33,8 @@ export default async function SesionPage({ params }: PageProps<"/rutina/[dia]">)
   if (!userId) {
     redirect("/entrar");
   }
+
+  const yo = await prisma.user.findUnique({ where: { id: userId }, select: { goal: true } });
 
   const rutina = await prisma.routine.findFirst({
     where: { userId, active: true },
@@ -112,7 +115,11 @@ export default async function SesionPage({ params }: PageProps<"/rutina/[dia]">)
             objetivos para la proxima.
           </Typography>
         </Stack>
-        <FormularioSesion dayOfWeek={dayOfWeek} ejercicios={ejercicios} />
+        <FormularioSesion
+          dayOfWeek={dayOfWeek}
+          ejercicios={ejercicios}
+          descanso={descansoDe(yo?.goal ?? "")}
+        />
       </Stack>
     </Container>
   );

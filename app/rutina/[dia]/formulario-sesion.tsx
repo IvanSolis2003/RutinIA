@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Alert from "@mui/material/Alert";
+import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
@@ -12,6 +13,8 @@ import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { aplicarDescarga, registrarSesion, type RegistroEnviado } from "./acciones";
 import MiniaturaEjercicio from "../../miniatura-ejercicio";
+import CronometroDescanso from "./cronometro-descanso";
+import { formatearTiempo } from "@/lib/descanso";
 
 export type EjercicioDelDia = {
   id: string;
@@ -25,14 +28,15 @@ export type EjercicioDelDia = {
   ultimo: { setsDone: number; repsDone: number; kgUsed: number | null } | null;
 };
 
-type Props = { dayOfWeek: number; ejercicios: EjercicioDelDia[] };
+type Props = { dayOfWeek: number; ejercicios: EjercicioDelDia[]; descanso: number };
 
-export default function FormularioSesion({ dayOfWeek, ejercicios }: Props) {
+export default function FormularioSesion({ dayOfWeek, ejercicios, descanso }: Props) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [guardada, setGuardada] = useState(false);
   const [notas, setNotas] = useState("");
   const [pendiente, iniciarTransicion] = useTransition();
+  const [descansando, setDescansando] = useState<{ vez: number; ejercicio: string } | null>(null);
   const [valores, setValores] = useState<Record<string, RegistroEnviado>>(() =>
     Object.fromEntries(
       ejercicios.map((ejercicio) => [
@@ -165,6 +169,20 @@ export default function FormularioSesion({ dayOfWeek, ejercicios }: Props) {
                   placeholder="opcional"
                 />
               </Stack>
+
+              <Button
+                variant="outlined"
+                size="small"
+                fullWidth
+                onClick={() =>
+                  setDescansando((previo) => ({
+                    vez: (previo?.vez ?? 0) + 1,
+                    ejercicio: ejercicio.nombre,
+                  }))
+                }
+              >
+                Descansar {formatearTiempo(descanso)}
+              </Button>
             </Stack>
           </CardContent>
         </Card>
@@ -182,6 +200,18 @@ export default function FormularioSesion({ dayOfWeek, ejercicios }: Props) {
       <Button variant="contained" onClick={guardar} disabled={pendiente} fullWidth>
         {pendiente ? "Guardando..." : "Guardar entrenamiento"}
       </Button>
+
+      {descansando && (
+        <>
+          <Box sx={{ height: 168 }} aria-hidden />
+          <CronometroDescanso
+            key={descansando.vez}
+            segundos={descanso}
+            ejercicio={descansando.ejercicio}
+            onCerrar={() => setDescansando(null)}
+          />
+        </>
+      )}
     </Stack>
   );
 }

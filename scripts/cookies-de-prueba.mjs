@@ -18,3 +18,20 @@ export function leerAlmacen() {
 export function limpiarAlmacen() {
   almacen.clear();
 }
+
+// Sustituto de headers(): las acciones lo usan para sacar la IP del cliente.
+let cabeceras = new Map();
+
+export function headers() {
+  return {
+    get: (nombre) => cabeceras.get(nombre.toLowerCase()) ?? null,
+  };
+}
+
+export function ponerCabecera(nombre, valor) {
+  cabeceras.set(nombre.toLowerCase(), valor);
+}
+
+export function limpiarCabeceras() {
+  cabeceras = new Map();
+}

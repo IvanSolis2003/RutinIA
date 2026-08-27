@@ -4,6 +4,13 @@ import { prisma } from "@/lib/prisma";
 import { hashearPassword, LARGO_MINIMO } from "@/lib/password";
 import { enviarCorreo, plantillaVerificacion } from "@/lib/correo";
 import { baseDeLaApp, nuevoToken, vencimiento } from "@/lib/cuentas";
+import {
+  LIMITES,
+  anotarIntento,
+  ipDelCliente,
+  mensajeDeEspera,
+  seExcedio,
+} from "@/lib/limites";
 
 export type Resultado =
   | { ok: true; aviso: string }
@@ -39,6 +46,16 @@ export async function registrarse(
   if (password !== repeticion) {
     return { ok: false, error: "Las dos contraseñas no coinciden." };
   }
+
+  const porIp = `registro:ip:${await ipDelCliente()}`;
+
+  if (await seExcedio(porIp, LIMITES.registroPorIp)) {
+    return { ok: false, error: mensajeDeEspera(LIMITES.registroPorIp) };
+  }
+
+  // Anotamos antes de mirar la base: si no, crear cuentas para correos ya
+  // registrados saldria gratis y el tope no serviria de nada.
+  await anotarIntento(porIp, LIMITES.registroPorIp);
 
   const existente = await prisma.user.findUnique({
     where: { email },
@@ -87,6 +104,14 @@ export async function reenviarVerificacion(correoCrudo: string): Promise<Resulta
   if (!CORREO_VALIDO.test(email)) {
     return { ok: false, error: "Revisa el correo, no parece valido." };
   }
+
+  const porIp = `registro:ip:${await ipDelCliente()}`;
+
+  if (await seExcedio(porIp, LIMITES.registroPorIp)) {
+    return { ok: false, error: mensajeDeEspera(LIMITES.registroPorIp) };
+  }
+
+  await anotarIntento(porIp, LIMITES.registroPorIp);
 
   const cuenta = await prisma.user.findUnique({
     where: { email },

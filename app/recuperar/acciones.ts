@@ -5,6 +5,13 @@ import { hashearPassword, LARGO_MINIMO } from "@/lib/password";
 import { enviarCorreo, plantillaReinicio } from "@/lib/correo";
 import { baseDeLaApp, nuevoToken, vencimiento, tokenVigente } from "@/lib/cuentas";
 import { cerrarSesionesDe } from "@/lib/sesion";
+import {
+  LIMITES,
+  anotarIntento,
+  ipDelCliente,
+  mensajeDeEspera,
+  seExcedio,
+} from "@/lib/limites";
 
 export type Resultado = { ok: true; aviso: string } | { ok: false; error: string };
 
@@ -23,6 +30,22 @@ export async function pedirReinicio(correoCrudo: string): Promise<Resultado> {
   if (!CORREO_VALIDO.test(email)) {
     return { ok: false, error: "Revisa el correo, no parece valido." };
   }
+
+  const porCorreo = `recuperar:correo:${email}`;
+  const porIp = `recuperar:ip:${await ipDelCliente()}`;
+
+  if (await seExcedio(porCorreo, LIMITES.recuperarPorCorreo)) {
+    return { ok: false, error: mensajeDeEspera(LIMITES.recuperarPorCorreo) };
+  }
+
+  if (await seExcedio(porIp, LIMITES.recuperarPorIp)) {
+    return { ok: false, error: mensajeDeEspera(LIMITES.recuperarPorIp) };
+  }
+
+  // Anotamos exista o no la cuenta: si solo contaramos los aciertos, la
+  // diferencia de comportamiento delataria que correos estan registrados.
+  await anotarIntento(porCorreo, LIMITES.recuperarPorCorreo);
+  await anotarIntento(porIp, LIMITES.recuperarPorIp);
 
   const cuenta = await prisma.user.findUnique({
     where: { email },

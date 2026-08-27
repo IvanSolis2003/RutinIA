@@ -25,6 +25,11 @@ const SUSTITUTOS = {
   "next/cache": "./scripts/cache-de-prueba.mjs",
 };
 
+// Las pruebas que disparan correos no deben gastar cuota real de Resend.
+if (process.env.RUTINIA_CORREO_FALSO === "1") {
+  SUSTITUTOS["@/lib/correo"] = "./scripts/correo-de-prueba.mjs";
+}
+
 export function resolve(especificador, contexto, siguiente) {
   if (SUSTITUTOS[especificador]) {
     return siguiente(new URL(SUSTITUTOS[especificador].slice(2), RAIZ).href, contexto);

@@ -158,3 +158,11 @@ model AssistantConversation {
 
   user User @relation(fields: [userId], references: [id])
 }
+
+model Intento {
+  id        String   @id @default(cuid())
+  clave     String
+  createdAt DateTime @default(now())
+
+  @@index([clave, createdAt])
+}

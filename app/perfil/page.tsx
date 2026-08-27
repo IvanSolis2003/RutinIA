@@ -14,6 +14,7 @@ import BotonEnlace from "../boton-enlace";
 import BotonSalir from "../boton-salir";
 import ZonaReinicio from "./zona-reinicio";
 import ZonaEliminar from "./zona-eliminar";
+import EjerciciosDescartados from "./ejercicios-descartados";
 
 export const dynamic = "force-dynamic";
 
@@ -53,6 +54,18 @@ export default async function PerfilPage() {
   });
 
   const registros = await prisma.exerciseLog.count({ where: { session: { userId } } });
+
+  const descartados = (
+    await prisma.ejercicioExcluido.findMany({
+      where: { userId },
+      orderBy: { createdAt: "desc" },
+      select: { exercise: { select: { id: true, name: true, muscleGroup: true } } },
+    })
+  ).map((e) => ({
+    id: e.exercise.id,
+    nombre: e.exercise.name,
+    grupo: e.exercise.muscleGroup,
+  }));
 
   const datos: Dato[] = [
     { rotulo: "Correo", valor: usuario.email },
@@ -169,6 +182,10 @@ export default async function PerfilPage() {
             Editar mis datos personales
           </BotonEnlace>
         </Stack>
+
+        <Divider />
+
+        <EjerciciosDescartados ejercicios={descartados} />
 
         <Divider />
 

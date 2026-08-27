@@ -6,6 +6,11 @@ import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Card from "@mui/material/Card";
+import Dialog from "@mui/material/Dialog";
+import DialogActions from "@mui/material/DialogActions";
+import DialogContent from "@mui/material/DialogContent";
+import DialogContentText from "@mui/material/DialogContentText";
+import DialogTitle from "@mui/material/DialogTitle";
 import CardContent from "@mui/material/CardContent";
 import Chip from "@mui/material/Chip";
 import Stack from "@mui/material/Stack";
@@ -45,6 +50,7 @@ export default function FormularioSesion({ dayOfWeek, ejercicios, descanso }: Pr
   const [pendiente, iniciarTransicion] = useTransition();
   const [descansando, setDescansando] = useState<{ vez: number; ejercicio: string } | null>(null);
   const [cambiado, setCambiado] = useState<string | null>(null);
+  const [preguntando, setPreguntando] = useState<{ id: string; nombre: string } | null>(null);
   const [valores, setValores] = useState<Record<string, RegistroEnviado>>(() =>
     Object.fromEntries(
       ejercicios.map((ejercicio) => [
@@ -63,13 +69,18 @@ export default function FormularioSesion({ dayOfWeek, ejercicios, descanso }: Pr
     setValores((previos) => ({ ...previos, [id]: { ...previos[id], [campo]: valor } }));
   }
 
-  function sustituir(routineExerciseId: string) {
+  function sustituir(routineExerciseId: string, paraSiempre: boolean) {
+    setPreguntando(null);
     setError(null);
     setCambiado(null);
     iniciarTransicion(async () => {
-      const resultado = await cambiarEjercicio(routineExerciseId);
+      const resultado = await cambiarEjercicio(routineExerciseId, paraSiempre);
       if (resultado.ok) {
-        setCambiado(`Cambiamos ese ejercicio por ${resultado.nombre}.`);
+        setCambiado(
+          resultado.descartado
+            ? `Cambiamos ${resultado.descartado} por ${resultado.nombre}. No te lo vamos a volver a proponer; puedes recuperarlo desde tu perfil.`
+            : `Cambiamos ese ejercicio por ${resultado.nombre}.`
+        );
         router.refresh();
       } else {
         setError(resultado.error);
@@ -219,7 +230,7 @@ export default function FormularioSesion({ dayOfWeek, ejercicios, descanso }: Pr
                   size="small"
                   fullWidth
                   disabled={pendiente}
-                  onClick={() => sustituir(ejercicio.id)}
+                  onClick={() => setPreguntando({ id: ejercicio.id, nombre: ejercicio.nombre })}
                 >
                   No puedo hacerlo
                 </Button>
@@ -241,6 +252,30 @@ export default function FormularioSesion({ dayOfWeek, ejercicios, descanso }: Pr
       <Button variant="contained" onClick={guardar} disabled={pendiente} fullWidth>
         {pendiente ? "Guardando..." : "Guardar entrenamiento"}
       </Button>
+
+      <Dialog open={preguntando !== null} onClose={() => setPreguntando(null)} fullWidth maxWidth="xs">
+        {preguntando && (
+          <>
+            <DialogTitle>{preguntando.nombre}</DialogTitle>
+            <DialogContent>
+              <DialogContentText>
+                Te damos otro del mismo grupo muscular. Si el problema es una
+                lesion o algo que no vas a poder hacer nunca, descartalo para
+                siempre y no te lo volvemos a proponer.
+              </DialogContentText>
+            </DialogContent>
+            <DialogActions sx={{ flexWrap: "wrap", gap: 1, px: 3, pb: 2 }}>
+              <Button onClick={() => setPreguntando(null)}>Cancelar</Button>
+              <Button variant="outlined" onClick={() => sustituir(preguntando.id, false)}>
+                Solo por hoy
+              </Button>
+              <Button variant="contained" onClick={() => sustituir(preguntando.id, true)}>
+                Descartar siempre
+              </Button>
+            </DialogActions>
+          </>
+        )}
+      </Dialog>
 
       {descansando && (
         <>

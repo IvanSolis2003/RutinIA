@@ -191,10 +191,13 @@ export async function aplicarDescarga(routineExerciseId: string): Promise<Result
 }
 
 export type Cambio =
-  | { ok: true; nombre: string }
+  | { ok: true; nombre: string; descartado: string | null }
   | { ok: false; error: string };
 
-export async function cambiarEjercicio(routineExerciseId: string): Promise<Cambio> {
+export async function cambiarEjercicio(
+  routineExerciseId: string,
+  paraSiempre = false
+): Promise<Cambio> {
   const userId = await exigirUsuarioId();
 
   const linea = await prisma.routineExercise.findUnique({
@@ -203,7 +206,7 @@ export async function cambiarEjercicio(routineExerciseId: string): Promise<Cambi
       exerciseId: true,
       dayOfWeek: true,
       routine: { select: { id: true, userId: true } },
-      exercise: { select: { muscleGroup: true } },
+      exercise: { select: { muscleGroup: true, name: true } },
     },
   });
 
@@ -224,12 +227,21 @@ export async function cambiarEjercicio(routineExerciseId: string): Promise<Cambi
     where: { routineId: linea.routine.id, dayOfWeek: linea.dayOfWeek },
     select: { exerciseId: true },
   });
-  const yaEnElDia = new Set(mismoDia.map((e) => e.exerciseId));
+
+  const excluidos = await prisma.ejercicioExcluido.findMany({
+    where: { userId },
+    select: { exerciseId: true },
+  });
+
+  const fuera = new Set([
+    ...mismoDia.map((e) => e.exerciseId),
+    ...excluidos.map((e) => e.exerciseId),
+  ]);
 
   const candidatos = await prisma.exercise.findMany({
     where: {
       muscleGroup: linea.exercise.muscleGroup,
-      id: { notIn: [...yaEnElDia] },
+      id: { notIn: [...fuera] },
       equipment: { some: { equipmentId: { in: equipamiento.map((e) => e.equipmentId) } } },
     },
     select: { id: true, name: true, imageUrl: true },
@@ -240,7 +252,7 @@ export async function cambiarEjercicio(routineExerciseId: string): Promise<Cambi
   if (posibles.length === 0) {
     return {
       ok: false,
-      error: `No tenemos otro ejercicio de ${linea.exercise.muscleGroup} que puedas hacer con tu equipamiento.`,
+      error: `No nos queda otro ejercicio de ${linea.exercise.muscleGroup} que puedas hacer. Revisa tu equipamiento o los ejercicios que descartaste en tu perfil.`,
     };
   }
 
@@ -250,6 +262,16 @@ export async function cambiarEjercicio(routineExerciseId: string): Promise<Cambi
   const pozo = conImagen.length > 0 ? conImagen : posibles;
   const elegido = pozo[Math.floor(Math.random() * pozo.length)];
 
+  // Solo lo descartamos despues de saber que hay reemplazo: si no, alguien
+  // podria quedarse sin ejercicio y con el descarte igual guardado.
+  if (paraSiempre) {
+    await prisma.ejercicioExcluido.upsert({
+      where: { userId_exerciseId: { userId, exerciseId: linea.exerciseId } },
+      create: { userId, exerciseId: linea.exerciseId },
+      update: {},
+    });
+  }
+
   await prisma.routineExercise.update({
     where: { id: routineExerciseId },
     data: { exerciseId: elegido.id },
@@ -257,6 +279,38 @@ export async function cambiarEjercicio(routineExerciseId: string): Promise<Cambi
 
   revalidatePath(`/rutina/${linea.dayOfWeek}`);
   revalidatePath("/rutina");
+  revalidatePath("/perfil");
 
-  return { ok: true, nombre: elegido.name };
+  return {
+    ok: true,
+    nombre: elegido.name,
+    descartado: paraSiempre ? linea.exercise.name : null,
+  };
+}
+
+export type Descarte = { ok: true; nombre: string } | { ok: false; error: string };
+
+export async function recuperarEjercicio(exerciseId: string): Promise<Descarte> {
+  const userId = await exigirUsuarioId();
+
+  const ejercicio = await prisma.exercise.findUnique({
+    where: { id: exerciseId },
+    select: { name: true },
+  });
+
+  if (!ejercicio) {
+    return { ok: false, error: "Ese ejercicio ya no existe." };
+  }
+
+  const { count } = await prisma.ejercicioExcluido.deleteMany({
+    where: { userId, exerciseId },
+  });
+
+  if (count === 0) {
+    return { ok: false, error: "Ese ejercicio no estaba descartado." };
+  }
+
+  revalidatePath("/perfil");
+
+  return { ok: true, nombre: ejercicio.name };
 }

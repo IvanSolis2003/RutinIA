@@ -64,7 +64,7 @@ export default async function ImprimirPage() {
     include: {
       exercises: {
         orderBy: [{ dayOfWeek: "asc" }],
-        include: { exercise: { select: { name: true, muscleGroup: true } } },
+        include: { exercise: { select: { name: true, muscleGroup: true, tipoMedida: true } } },
       },
     },
   });
@@ -140,6 +140,7 @@ export default async function ImprimirPage() {
                       </td>
                       <td className="num">
                         {ejercicio.targetSets} x {ejercicio.targetReps}
+                        {ejercicio.exercise.tipoMedida === "segundos" ? " s" : ""}
                         {ejercicio.targetKg !== null ? (
                           <>
                             <br />

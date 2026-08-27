@@ -74,6 +74,7 @@ model Exercise {
   description String?
   videoUrl    String?
   imageUrl    String?
+  tipoMedida  String  @default("reps")
 
   equipment        ExerciseEquipment[]
   routineExercises RoutineExercise[]

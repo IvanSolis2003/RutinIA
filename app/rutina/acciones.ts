@@ -36,7 +36,7 @@ export async function generarRutina(soloPesoCorporal = false): Promise<Resultado
 
   const disponibles: EjercicioDisponible[] = await prisma.exercise.findMany({
     where: { equipment: { some: filtroEquipo } },
-    select: { id: true, name: true, muscleGroup: true },
+    select: { id: true, name: true, muscleGroup: true, tipoMedida: true },
   });
 
   if (disponibles.length === 0) {

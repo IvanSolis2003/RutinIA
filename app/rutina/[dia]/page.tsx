@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { obtenerUsuarioId } from "@/lib/sesion";
 import { detectarEstancamiento, type RegistroHistorico } from "@/lib/progresion";
 import { descansoDe } from "@/lib/descanso";
+import { comoMedida } from "@/lib/medidas";
 import FormularioSesion from "./formulario-sesion";
 
 export const dynamic = "force-dynamic";
@@ -42,7 +43,7 @@ export default async function SesionPage({ params }: PageProps<"/rutina/[dia]">)
     include: {
       exercises: {
         where: { dayOfWeek },
-        include: { exercise: { select: { name: true, muscleGroup: true, imageUrl: true } } },
+        include: { exercise: { select: { name: true, muscleGroup: true, imageUrl: true, tipoMedida: true } } },
       },
     },
   });
@@ -95,6 +96,7 @@ export default async function SesionPage({ params }: PageProps<"/rutina/[dia]">)
       imagen: ejercicio.exercise.imageUrl,
       targetSets: ejercicio.targetSets,
       targetReps: ejercicio.targetReps,
+      tipoMedida: comoMedida(ejercicio.exercise.tipoMedida),
       targetKg: ejercicio.targetKg,
       estancado: detectarEstancamiento(historial),
       ultimo: ultimo

@@ -20,6 +20,7 @@ import {
 import MiniaturaEjercicio from "../../miniatura-ejercicio";
 import CronometroDescanso from "./cronometro-descanso";
 import { formatearTiempo } from "@/lib/descanso";
+import { rotularCantidad, rotularObjetivo, type TipoMedida } from "@/lib/medidas";
 
 export type EjercicioDelDia = {
   id: string;
@@ -28,6 +29,7 @@ export type EjercicioDelDia = {
   imagen: string | null;
   targetSets: number;
   targetReps: number;
+  tipoMedida: TipoMedida;
   targetKg: number | null;
   estancado: boolean;
   ultimo: { setsDone: number; repsDone: number; kgUsed: number | null } | null;
@@ -131,9 +133,12 @@ export default function FormularioSesion({ dayOfWeek, ejercicios, descanso }: Pr
                 <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", gap: 1 }}>
                   <Chip label={ejercicio.grupo} size="small" variant="outlined" />
                   <Chip
-                    label={`Objetivo ${ejercicio.targetSets} x ${ejercicio.targetReps}${
-                      ejercicio.targetKg !== null ? ` · ${ejercicio.targetKg} kg` : ""
-                    }`}
+                    label={`Objetivo ${rotularObjetivo(
+                      ejercicio.tipoMedida,
+                      ejercicio.targetSets,
+                      ejercicio.targetReps,
+                      ejercicio.targetKg
+                    )}`}
                     size="small"
                     color="primary"
                     variant="outlined"
@@ -181,7 +186,7 @@ export default function FormularioSesion({ dayOfWeek, ejercicios, descanso }: Pr
                   onChange={(e) => cambiar(ejercicio.id, "setsDone", e.target.value)}
                 />
                 <TextField
-                  label="Reps"
+                  label={rotularCantidad(ejercicio.tipoMedida)}
                   type="number"
                   value={valores[ejercicio.id].repsDone}
                   onChange={(e) => cambiar(ejercicio.id, "repsDone", e.target.value)}

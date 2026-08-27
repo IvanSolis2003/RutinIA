@@ -1,7 +1,10 @@
+import { SERIES_ISOMETRICAS, segundosDe } from "./medidas";
+
 export type EjercicioDisponible = {
   id: string;
   name: string;
   muscleGroup: string;
+  tipoMedida?: string;
 };
 
 export const PALABRAS_NO_PRESCRIBIBLES = [
@@ -158,11 +161,13 @@ export function generarPlan(
       cursor.set(grupo, posicion);
       usadosHoy.add(elegido.id);
 
+      const enSegundos = elegido.tipoMedida === "segundos";
+
       ejercicios.push({
         exerciseId: elegido.id,
         dayOfWeek,
-        targetSets: carga.series,
-        targetReps: carga.repeticiones,
+        targetSets: enSegundos ? SERIES_ISOMETRICAS : carga.series,
+        targetReps: enSegundos ? segundosDe(objetivo) : carga.repeticiones,
       });
     }
   }

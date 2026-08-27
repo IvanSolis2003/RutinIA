@@ -9,6 +9,7 @@ import { prisma } from "@/lib/prisma";
 import { obtenerUsuarioId } from "@/lib/sesion";
 import { detectarEstancamiento, type RegistroHistorico } from "@/lib/progresion";
 import { tieneEquipamiento } from "@/lib/perfil";
+import { comoMedida, rotularObjetivo } from "@/lib/medidas";
 import BotonEnlace from "../boton-enlace";
 import MiniaturaEjercicio from "../miniatura-ejercicio";
 import BotonGenerar from "./boton-generar";
@@ -64,7 +65,7 @@ export default async function RutinaPage() {
     include: {
       exercises: {
         orderBy: [{ dayOfWeek: "asc" }],
-        include: { exercise: { select: { name: true, muscleGroup: true, imageUrl: true } } },
+        include: { exercise: { select: { name: true, muscleGroup: true, imageUrl: true, tipoMedida: true } } },
       },
     },
   });
@@ -181,8 +182,12 @@ export default async function RutinaPage() {
                         color="text.secondary"
                         sx={{ whiteSpace: "nowrap" }}
                       >
-                        {ejercicio.targetSets} x {ejercicio.targetReps}
-                        {ejercicio.targetKg !== null ? ` · ${ejercicio.targetKg} kg` : ""}
+                        {rotularObjetivo(
+                          comoMedida(ejercicio.exercise.tipoMedida),
+                          ejercicio.targetSets,
+                          ejercicio.targetReps,
+                          ejercicio.targetKg
+                        )}
                       </Typography>
                     </Stack>
                   );

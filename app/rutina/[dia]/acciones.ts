@@ -9,6 +9,7 @@ import {
   type RegistroHistorico,
 } from "@/lib/progresion";
 import { esPrescribible } from "@/lib/motor-rutinas";
+import { comoMedida } from "@/lib/medidas";
 
 export type RegistroEnviado = {
   routineExerciseId: string;
@@ -45,7 +46,12 @@ export async function registrarSesion(
   const rutina = await prisma.routine.findFirst({
     where: { userId, active: true },
     orderBy: { createdAt: "desc" },
-    include: { exercises: { where: { dayOfWeek: dayOfWeek } } },
+    include: {
+      exercises: {
+        where: { dayOfWeek: dayOfWeek },
+        include: { exercise: { select: { tipoMedida: true } } },
+      },
+    },
   });
 
   if (!rutina) {
@@ -72,9 +78,19 @@ export async function registrarSesion(
       return { ok: false, error: "Las series tienen que estar entre 0 y 20." };
     }
 
-    const repsDone = aEntero(registro.repsDone, 0, 100);
+    // Un isometrico puede llegar a 180 segundos de objetivo, asi que el tope
+    // de 100 que sirve para repeticiones lo dejaria sin poder registrarse.
+    const enSegundos = comoMedida(routineExercise.exercise.tipoMedida) === "segundos";
+    const tope = enSegundos ? 600 : 100;
+    const repsDone = aEntero(registro.repsDone, 0, tope);
+
     if (repsDone === null) {
-      return { ok: false, error: "Las repeticiones tienen que estar entre 0 y 100." };
+      return {
+        ok: false,
+        error: enSegundos
+          ? `Los segundos tienen que estar entre 0 y ${tope}.`
+          : `Las repeticiones tienen que estar entre 0 y ${tope}.`,
+      };
     }
 
     const kgUsed = aDecimalOpcional(registro.kgUsed, 500);
@@ -119,7 +135,8 @@ export async function registrarSesion(
         targetReps: v.routineExercise.targetReps,
         targetKg: v.routineExercise.targetKg,
       },
-      ultimo
+      ultimo,
+      comoMedida(v.routineExercise.exercise.tipoMedida)
     );
 
     await prisma.routineExercise.update({

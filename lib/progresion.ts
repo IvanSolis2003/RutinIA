@@ -1,3 +1,5 @@
+import { INCREMENTO_SEGUNDOS, TOPE_SEGUNDOS, type TipoMedida } from "./medidas";
+
 export type RegistroHistorico = {
   setsDone: number;
   repsDone: number;
@@ -27,10 +29,22 @@ export function cumplioObjetivo(registro: RegistroHistorico, objetivo: Objetivo)
 
 export function siguienteObjetivo(
   objetivo: Objetivo,
-  ultimo: RegistroHistorico | null
+  ultimo: RegistroHistorico | null,
+  tipo: TipoMedida = "reps"
 ): Objetivo {
   if (!ultimo || !cumplioObjetivo(ultimo, objetivo)) {
     return objetivo;
+  }
+
+  // En un isometrico se progresa aguantando mas tiempo, no agregando carga:
+  // sumar 1 segundo seria imperceptible y el tope de 30 repeticiones dejaria
+  // la plancha estancada en medio minuto.
+  if (tipo === "segundos") {
+    return {
+      targetSets: objetivo.targetSets,
+      targetReps: Math.min(objetivo.targetReps + INCREMENTO_SEGUNDOS, TOPE_SEGUNDOS),
+      targetKg: objetivo.targetKg,
+    };
   }
 
   if (ultimo.kgUsed !== null && ultimo.kgUsed > 0) {

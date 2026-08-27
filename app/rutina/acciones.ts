@@ -17,6 +17,7 @@ export async function generarRutina(soloPesoCorporal = false): Promise<Resultado
       level: true,
       goal: true,
       diasEntrenamiento: true,
+      minutosPorSesion: true,
       equipment: { select: { equipmentId: true } },
     },
   });
@@ -53,7 +54,8 @@ export async function generarRutina(soloPesoCorporal = false): Promise<Resultado
     usuario.level,
     usuario.goal,
     disponibles,
-    usuario.diasEntrenamiento
+    usuario.diasEntrenamiento,
+    usuario.minutosPorSesion
   );
 
   if (plan.ejercicios.length === 0) {

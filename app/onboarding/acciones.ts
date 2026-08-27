@@ -3,7 +3,7 @@
 import { prisma } from "@/lib/prisma";
 import { exigirUsuarioId } from "@/lib/sesion";
 import { VALORES_NIVEL, VALORES_OBJETIVO } from "@/lib/opciones";
-import { diasValidos, MINIMO_DIAS, MAXIMO_DIAS } from "@/lib/motor-rutinas";
+import { diasValidos, duracionValida, MINIMO_DIAS, MAXIMO_DIAS } from "@/lib/motor-rutinas";
 
 export type DatosPerfil = {
   name: string;
@@ -13,6 +13,7 @@ export type DatosPerfil = {
   level: string;
   goal: string;
   dias: number[];
+  minutos: number;
 };
 
 export type Resultado = { ok: true } | { ok: false; error: string };
@@ -47,6 +48,10 @@ export async function guardarPerfil(datos: DatosPerfil): Promise<Resultado> {
     };
   }
 
+  if (!duracionValida(datos.minutos)) {
+    return { ok: false, error: "Elige cuanto tiempo tienes por sesion." };
+  }
+
   const age = datos.age ? aEntero(datos.age, 12, 100) : null;
   if (datos.age && age === null) {
     return { ok: false, error: "La edad tiene que estar entre 12 y 100." };
@@ -74,6 +79,7 @@ export async function guardarPerfil(datos: DatosPerfil): Promise<Resultado> {
       level: datos.level,
       goal: datos.goal,
       diasEntrenamiento: [...datos.dias].sort((a, b) => a - b),
+      minutosPorSesion: datos.minutos,
     },
   });
 

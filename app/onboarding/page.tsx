@@ -21,7 +21,7 @@ export default async function OnboardingPage() {
 
   const yo = await prisma.user.findUnique({
     where: { id: userId },
-    select: { diasEntrenamiento: true },
+    select: { diasEntrenamiento: true, minutosPorSesion: true },
   });
 
   const equipamiento = await prisma.equipment.findMany({
@@ -43,6 +43,7 @@ export default async function OnboardingPage() {
         <FormularioOnboarding
           equipamiento={equipamiento}
           diasGuardados={yo?.diasEntrenamiento ?? []}
+          minutosGuardados={yo?.minutosPorSesion ?? null}
         />
       </Stack>
     </Container>

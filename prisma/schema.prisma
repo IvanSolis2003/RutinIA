@@ -27,6 +27,7 @@ model User {
   level               String
   goal                String
   diasEntrenamiento   Int[]
+  minutosPorSesion    Int?
   createdAt           DateTime  @default(now())
 
   equipment     UserEquipment[]

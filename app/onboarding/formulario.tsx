@@ -18,11 +18,16 @@ import { guardarPerfil, type DatosPerfil } from "./acciones";
 import { guardarEquipamiento } from "../acciones-equipamiento";
 import SubirFoto from "../subir-foto";
 import SelectorDias from "../selector-dias";
+import { DURACIONES, DURACION_POR_DEFECTO } from "@/lib/motor-rutinas";
 import ReconocerEquipo from "../reconocer-equipo";
 
 type Equipo = { id: string; name: string };
 
-type Props = { equipamiento: Equipo[]; diasGuardados?: number[] };
+type Props = {
+  equipamiento: Equipo[];
+  diasGuardados?: number[];
+  minutosGuardados?: number | null;
+};
 
 const PASOS = ["Tus datos", "Equipamiento", "Fotos"];
 
@@ -34,14 +39,20 @@ const PERFIL_INICIAL: DatosPerfil = {
   level: "",
   goal: "",
   dias: DIAS_SUGERIDOS,
+  minutos: DURACION_POR_DEFECTO,
 };
 
-export default function FormularioOnboarding({ equipamiento, diasGuardados }: Props) {
+export default function FormularioOnboarding({
+  equipamiento,
+  diasGuardados,
+  minutosGuardados,
+}: Props) {
   const router = useRouter();
   const [paso, setPaso] = useState(0);
   const [perfil, setPerfil] = useState<DatosPerfil>(() => ({
     ...PERFIL_INICIAL,
     dias: diasGuardados && diasGuardados.length > 0 ? diasGuardados : DIAS_SUGERIDOS,
+    minutos: minutosGuardados ?? DURACION_POR_DEFECTO,
   }));
   const [equipos, setEquipos] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -149,6 +160,21 @@ export default function FormularioOnboarding({ equipamiento, diasGuardados }: Pr
             dias={perfil.dias}
             onCambiar={(dias) => setPerfil((previo) => ({ ...previo, dias }))}
           />
+          <TextField
+            select
+            label="Cuanto tiempo tienes por sesion"
+            value={String(perfil.minutos)}
+            onChange={(e) =>
+              setPerfil((previo) => ({ ...previo, minutos: Number(e.target.value) }))
+            }
+            helperText="Recortamos los ejercicios accesorios para que la sesion quepa"
+          >
+            {DURACIONES.map((minutos) => (
+              <MenuItem key={minutos} value={String(minutos)}>
+                {minutos} minutos
+              </MenuItem>
+            ))}
+          </TextField>
           <Button variant="contained" onClick={confirmarPerfil} disabled={pendiente} fullWidth>
             {pendiente ? "Guardando..." : "Continuar"}
           </Button>

@@ -1,3 +1,4 @@
+import { MINUTOS_POR_SERIE } from "./resumen";
 import { SERIES_ISOMETRICAS, segundosDe } from "./medidas";
 
 export type EjercicioDisponible = {
@@ -99,6 +100,22 @@ export const SPLITS: Record<number, string[][]> = {
 export const MINIMO_DIAS = 2;
 export const MAXIMO_DIAS = 6;
 
+export const DURACIONES = [30, 45, 60, 75] as const;
+export const DURACION_POR_DEFECTO = 45;
+export const MAXIMO_VUELTAS = 3;
+
+export function duracionValida(minutos: number): boolean {
+  return (DURACIONES as readonly number[]).includes(minutos);
+}
+
+// Cuantos ejercicios caben en el tiempo disponible, sabiendo que cada serie
+// se estima en MINUTOS_POR_SERIE.
+export function ejerciciosQueCaben(minutos: number, seriesPorEjercicio: number): number {
+  const porEjercicio = seriesPorEjercicio * MINUTOS_POR_SERIE;
+  if (porEjercicio <= 0) return Number.POSITIVE_INFINITY;
+  return Math.max(1, Math.floor(minutos / porEjercicio));
+}
+
 export function diasValidos(dias: number[]): boolean {
   if (dias.length < MINIMO_DIAS || dias.length > MAXIMO_DIAS) return false;
   if (new Set(dias).size !== dias.length) return false;
@@ -144,7 +161,8 @@ export function generarPlan(
   nivel: string,
   objetivo: string,
   disponibles: EjercicioDisponible[],
-  diasElegidos?: number[]
+  diasElegidos?: number[],
+  minutosPorSesion?: number | null
 ): Plan {
   // Si la persona nos dijo cuando puede entrenar, mandan sus dias. Si no,
   // caemos en la regla vieja de deducirlos del nivel de experiencia.
@@ -167,40 +185,60 @@ export function generarPlan(
   const cursor = new Map<string, number>();
   const ejercicios: EjercicioPlanificado[] = [];
 
+  // El split lista los grupos en orden de importancia, asi que recortar por
+  // el final deja lo principal del dia y saca lo accesorio.
+  const tope =
+    minutosPorSesion && duracionValida(minutosPorSesion)
+      ? ejerciciosQueCaben(minutosPorSesion, carga.series)
+      : Number.POSITIVE_INFINITY;
+
+  // Con un presupuesto de tiempo damos mas de una vuelta a los grupos del dia:
+  // si el split se queda corto, elegir 75 minutos daria lo mismo que elegir 45.
+  const vueltas = tope === Number.POSITIVE_INFINITY ? 1 : MAXIMO_VUELTAS;
+
   for (let indiceDia = 0; indiceDia < split.length; indiceDia++) {
     const dayOfWeek = calendario[indiceDia];
     const usadosHoy = new Set<string>();
 
-    for (const grupo of split[indiceDia]) {
-      const pool = porMusculo.get(grupo);
-      if (!pool || pool.length === 0) continue;
+    for (let vuelta = 0; vuelta < vueltas; vuelta++) {
+      let agregoAlguno = false;
 
-      let posicion = cursor.get(grupo) ?? 0;
-      let elegido: EjercicioDisponible | null = null;
+      for (const grupo of split[indiceDia]) {
+        if (usadosHoy.size >= tope) break;
 
-      for (let intento = 0; intento < pool.length; intento++) {
-        const candidato = pool[(posicion + intento) % pool.length];
+        const pool = porMusculo.get(grupo);
+        if (!pool || pool.length === 0) continue;
 
-        if (!usadosHoy.has(candidato.id)) {
-          elegido = candidato;
-          posicion = posicion + intento + 1;
-          break;
+        let posicion = cursor.get(grupo) ?? 0;
+        let elegido: EjercicioDisponible | null = null;
+
+        for (let intento = 0; intento < pool.length; intento++) {
+          const candidato = pool[(posicion + intento) % pool.length];
+
+          if (!usadosHoy.has(candidato.id)) {
+            elegido = candidato;
+            posicion = posicion + intento + 1;
+            break;
+          }
         }
+
+        if (!elegido) continue;
+
+        cursor.set(grupo, posicion);
+        usadosHoy.add(elegido.id);
+        agregoAlguno = true;
+
+        const enSegundos = elegido.tipoMedida === "segundos";
+
+        ejercicios.push({
+          exerciseId: elegido.id,
+          dayOfWeek,
+          targetSets: enSegundos ? SERIES_ISOMETRICAS : carga.series,
+          targetReps: enSegundos ? segundosDe(objetivo) : carga.repeticiones,
+        });
       }
 
-      if (!elegido) continue;
-
-      cursor.set(grupo, posicion);
-      usadosHoy.add(elegido.id);
-
-      const enSegundos = elegido.tipoMedida === "segundos";
-
-      ejercicios.push({
-        exerciseId: elegido.id,
-        dayOfWeek,
-        targetSets: enSegundos ? SERIES_ISOMETRICAS : carga.series,
-        targetReps: enSegundos ? segundosDe(objetivo) : carga.repeticiones,
-      });
+      if (!agregoAlguno || usadosHoy.size >= tope) break;
     }
   }
 

@@ -5,6 +5,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { prisma } from "@/lib/prisma";
 import { contarPorSemana, ultimasSemanas } from "@/lib/resumen";
+import { fuerzaDeSerie, mejorFuerza, rotularVariacion, variacion } from "@/lib/fuerza";
 import EstadoVacio from "../estado-vacio";
 import GraficoBarras from "./grafico-barras";
 import GraficoLinea, { type Punto } from "./grafico-linea";
@@ -71,17 +72,40 @@ export default async function SeccionGraficos({ userId }: { userId: string }) {
   );
 
   const curvas = candidatos.map(([exerciseId, lista]) => {
-    const conPeso = lista.some((r) => r.kgUsed !== null && r.kgUsed > 0);
+    // La carga cruda miente: 4x10 con 20 kg y 4x5 con 20 kg dibujan el mismo
+    // punto. La fuerza estimada incorpora las repeticiones.
+    const conFuerza = lista
+      .map((r) => ({ fecha: r.session.date, fuerza: fuerzaDeSerie(r) }))
+      .filter((p): p is { fecha: Date; fuerza: number } => p.fuerza !== null);
+
+    const usaFuerza = conFuerza.length >= MINIMO_PARA_CURVA;
 
     return {
       nombre: nombres.get(exerciseId) ?? "Ejercicio",
-      unidad: conPeso ? "kg" : "reps",
-      puntos: lista.map((r) => ({
-        etiqueta: fechaCorta(r.session.date),
-        valor: conPeso ? (r.kgUsed ?? 0) : r.repsDone,
-      })) as Punto[],
+      unidad: usaFuerza ? "kg" : "reps",
+      subtitulo: usaFuerza ? "Fuerza estimada por sesion" : "Repeticiones por sesion",
+      puntos: (usaFuerza
+        ? conFuerza.map((p) => ({ etiqueta: fechaCorta(p.fecha), valor: p.fuerza }))
+        : lista.map((r) => ({ etiqueta: fechaCorta(r.session.date), valor: r.repsDone }))) as Punto[],
     };
   });
+
+  const marcas = candidatos
+    .map(([exerciseId, lista]) => {
+      const series = lista.map((r) => ({ repsDone: r.repsDone, kgUsed: r.kgUsed }));
+      const mejor = mejorFuerza(series);
+      if (mejor === null) return null;
+
+      const primera = fuerzaDeSerie(series[0]);
+
+      return {
+        nombre: nombres.get(exerciseId) ?? "Ejercicio",
+        mejor,
+        cambio: primera !== null && primera !== mejor ? variacion(primera, mejor) : null,
+      };
+    })
+    .filter((m): m is { nombre: string; mejor: number; cambio: number | null } => m !== null)
+    .sort((a, b) => b.mejor - a.mejor);
 
   if (!hayEntrenamientos && pesoCorporal.length < 2) {
     return (
@@ -120,12 +144,53 @@ export default async function SeccionGraficos({ userId }: { userId: string }) {
             </>
           )}
 
+          {marcas.length > 0 && (
+            <>
+              <Divider />
+              <Stack spacing={1.25}>
+                <Stack spacing={0.25}>
+                  <Typography variant="subtitle2">Tu fuerza</Typography>
+                  <Typography variant="caption" color="text.secondary">
+                    Lo que estimamos que levantarias una sola vez, a partir de lo
+                    que registraste
+                  </Typography>
+                </Stack>
+
+                {marcas.map((marca) => (
+                  <Stack
+                    key={marca.nombre}
+                    direction="row"
+                    spacing={1.5}
+                    sx={{ alignItems: "baseline", justifyContent: "space-between" }}
+                  >
+                    <Typography variant="body2" sx={{ minWidth: 0 }} noWrap>
+                      {marca.nombre}
+                    </Typography>
+                    <Stack direction="row" spacing={1} sx={{ alignItems: "baseline", flexShrink: 0 }}>
+                      <Typography variant="body2" sx={{ fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>
+                        {marca.mejor} kg
+                      </Typography>
+                      {marca.cambio !== null && (
+                        <Typography
+                          variant="caption"
+                          sx={{ color: marca.cambio >= 0 ? "success.main" : "text.secondary" }}
+                        >
+                          {rotularVariacion(marca.cambio)}
+                        </Typography>
+                      )}
+                    </Stack>
+                  </Stack>
+                ))}
+              </Stack>
+            </>
+          )}
+
           {curvas.map((curva) => (
             <Stack key={curva.nombre} spacing={2.5}>
               <Divider />
               <GraficoLinea
                 titulo={curva.nombre}
-                subtitulo={curva.unidad === "kg" ? "Carga por sesion" : "Repeticiones por sesion"}
+                subtitulo={curva.subtitulo}
                 puntos={curva.puntos}
                 unidad={curva.unidad}
               />

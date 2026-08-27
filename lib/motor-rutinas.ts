@@ -64,6 +64,10 @@ export const CARGA_POR_OBJETIVO: Record<string, { series: number; repeticiones: 
 };
 
 export const SPLITS: Record<number, string[][]> = {
+  2: [
+    ["pierna", "pecho", "espalda", "hombro", "core"],
+    ["pierna", "espalda", "pecho", "brazo", "core"],
+  ],
   3: [
     ["pierna", "pecho", "espalda", "hombro", "core"],
     ["pierna", "espalda", "pecho", "brazo", "core"],
@@ -82,7 +86,24 @@ export const SPLITS: Record<number, string[][]> = {
     ["hombro", "brazo"],
     ["pierna", "pecho", "espalda"],
   ],
+  6: [
+    ["pecho", "hombro", "brazo"],
+    ["espalda", "brazo"],
+    ["pierna", "core"],
+    ["pecho", "hombro"],
+    ["espalda", "brazo", "core"],
+    ["pierna", "core"],
+  ],
 };
+
+export const MINIMO_DIAS = 2;
+export const MAXIMO_DIAS = 6;
+
+export function diasValidos(dias: number[]): boolean {
+  if (dias.length < MINIMO_DIAS || dias.length > MAXIMO_DIAS) return false;
+  if (new Set(dias).size !== dias.length) return false;
+  return dias.every((d) => Number.isInteger(d) && d >= 1 && d <= 7);
+}
 
 export const DIAS_CALENDARIO: Record<number, number[]> = {
   3: [1, 3, 5],
@@ -122,12 +143,23 @@ function agruparPorMusculo(
 export function generarPlan(
   nivel: string,
   objetivo: string,
-  disponibles: EjercicioDisponible[]
+  disponibles: EjercicioDisponible[],
+  diasElegidos?: number[]
 ): Plan {
-  const diasPorSemana = DIAS_POR_NIVEL[nivel] ?? DIAS_POR_NIVEL.principiante;
+  // Si la persona nos dijo cuando puede entrenar, mandan sus dias. Si no,
+  // caemos en la regla vieja de deducirlos del nivel de experiencia.
+  const elegidos =
+    diasElegidos && diasValidos(diasElegidos)
+      ? [...diasElegidos].sort((a, b) => a - b)
+      : null;
+
+  const diasPorSemana = elegidos
+    ? elegidos.length
+    : DIAS_POR_NIVEL[nivel] ?? DIAS_POR_NIVEL.principiante;
+
   const carga = CARGA_POR_OBJETIVO[objetivo] ?? CARGA_POR_OBJETIVO.hipertrofia;
   const split = SPLITS[diasPorSemana];
-  const calendario = DIAS_CALENDARIO[diasPorSemana];
+  const calendario = elegidos ?? DIAS_CALENDARIO[diasPorSemana];
   const prescribibles = disponibles.filter((ejercicio) => esPrescribible(ejercicio.name));
   const porMusculo = agruparPorMusculo(
     prescribibles.length > 0 ? prescribibles : disponibles

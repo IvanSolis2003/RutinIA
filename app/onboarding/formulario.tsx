@@ -13,15 +13,16 @@ import StepLabel from "@mui/material/StepLabel";
 import Stepper from "@mui/material/Stepper";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
-import { NIVELES, OBJETIVOS, TIPOS_FOTO } from "@/lib/opciones";
+import { NIVELES, OBJETIVOS, TIPOS_FOTO, DIAS_SUGERIDOS } from "@/lib/opciones";
 import { guardarPerfil, type DatosPerfil } from "./acciones";
 import { guardarEquipamiento } from "../acciones-equipamiento";
 import SubirFoto from "../subir-foto";
+import SelectorDias from "../selector-dias";
 import ReconocerEquipo from "../reconocer-equipo";
 
 type Equipo = { id: string; name: string };
 
-type Props = { equipamiento: Equipo[] };
+type Props = { equipamiento: Equipo[]; diasGuardados?: number[] };
 
 const PASOS = ["Tus datos", "Equipamiento", "Fotos"];
 
@@ -32,12 +33,16 @@ const PERFIL_INICIAL: DatosPerfil = {
   weightKg: "",
   level: "",
   goal: "",
+  dias: DIAS_SUGERIDOS,
 };
 
-export default function FormularioOnboarding({ equipamiento }: Props) {
+export default function FormularioOnboarding({ equipamiento, diasGuardados }: Props) {
   const router = useRouter();
   const [paso, setPaso] = useState(0);
-  const [perfil, setPerfil] = useState<DatosPerfil>(PERFIL_INICIAL);
+  const [perfil, setPerfil] = useState<DatosPerfil>(() => ({
+    ...PERFIL_INICIAL,
+    dias: diasGuardados && diasGuardados.length > 0 ? diasGuardados : DIAS_SUGERIDOS,
+  }));
   const [equipos, setEquipos] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [pendiente, iniciarTransicion] = useTransition();
@@ -140,6 +145,10 @@ export default function FormularioOnboarding({ equipamiento }: Props) {
               </MenuItem>
             ))}
           </TextField>
+          <SelectorDias
+            dias={perfil.dias}
+            onCambiar={(dias) => setPerfil((previo) => ({ ...previo, dias }))}
+          />
           <Button variant="contained" onClick={confirmarPerfil} disabled={pendiente} fullWidth>
             {pendiente ? "Guardando..." : "Continuar"}
           </Button>

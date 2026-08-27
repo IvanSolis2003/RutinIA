@@ -21,3 +21,15 @@ export const TIPOS_FOTO = [
 export const VALORES_NIVEL: string[] = NIVELES.map((n) => n.valor);
 export const VALORES_OBJETIVO: string[] = OBJETIVOS.map((o) => o.valor);
 export const VALORES_TIPO_FOTO: string[] = TIPOS_FOTO.map((t) => t.valor);
+
+export const DIAS_SEMANA = [
+  { valor: 1, corto: "Lun", largo: "Lunes" },
+  { valor: 2, corto: "Mar", largo: "Martes" },
+  { valor: 3, corto: "Mie", largo: "Miercoles" },
+  { valor: 4, corto: "Jue", largo: "Jueves" },
+  { valor: 5, corto: "Vie", largo: "Viernes" },
+  { valor: 6, corto: "Sab", largo: "Sabado" },
+  { valor: 7, corto: "Dom", largo: "Domingo" },
+] as const;
+
+export const DIAS_SUGERIDOS = [1, 3, 5];

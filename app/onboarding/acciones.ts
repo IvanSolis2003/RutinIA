@@ -3,6 +3,7 @@
 import { prisma } from "@/lib/prisma";
 import { exigirUsuarioId } from "@/lib/sesion";
 import { VALORES_NIVEL, VALORES_OBJETIVO } from "@/lib/opciones";
+import { diasValidos, MINIMO_DIAS, MAXIMO_DIAS } from "@/lib/motor-rutinas";
 
 export type DatosPerfil = {
   name: string;
@@ -11,6 +12,7 @@ export type DatosPerfil = {
   weightKg: string;
   level: string;
   goal: string;
+  dias: number[];
 };
 
 export type Resultado = { ok: true } | { ok: false; error: string };
@@ -38,6 +40,13 @@ export async function guardarPerfil(datos: DatosPerfil): Promise<Resultado> {
     return { ok: false, error: "Elige tu objetivo." };
   }
 
+  if (!diasValidos(datos.dias)) {
+    return {
+      ok: false,
+      error: `Elige entre ${MINIMO_DIAS} y ${MAXIMO_DIAS} dias para entrenar.`,
+    };
+  }
+
   const age = datos.age ? aEntero(datos.age, 12, 100) : null;
   if (datos.age && age === null) {
     return { ok: false, error: "La edad tiene que estar entre 12 y 100." };
@@ -57,7 +66,15 @@ export async function guardarPerfil(datos: DatosPerfil): Promise<Resultado> {
 
   await prisma.user.update({
     where: { id: userId },
-    data: { name, age, heightCm, weightKg, level: datos.level, goal: datos.goal },
+    data: {
+      name,
+      age,
+      heightCm,
+      weightKg,
+      level: datos.level,
+      goal: datos.goal,
+      diasEntrenamiento: [...datos.dias].sort((a, b) => a - b),
+    },
   });
 
   return { ok: true };

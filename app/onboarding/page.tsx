@@ -19,6 +19,11 @@ export default async function OnboardingPage() {
     redirect("/entrar");
   }
 
+  const yo = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { diasEntrenamiento: true },
+  });
+
   const equipamiento = await prisma.equipment.findMany({
     select: { id: true, name: true },
     orderBy: { name: "asc" },
@@ -35,7 +40,10 @@ export default async function OnboardingPage() {
             Tres pasos rapidos para armar tu rutina a medida.
           </Typography>
         </Stack>
-        <FormularioOnboarding equipamiento={equipamiento} />
+        <FormularioOnboarding
+          equipamiento={equipamiento}
+          diasGuardados={yo?.diasEntrenamiento ?? []}
+        />
       </Stack>
     </Container>
   );

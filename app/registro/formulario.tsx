@@ -3,6 +3,9 @@
 import { useState, useTransition } from "react";
 import Alert from "@mui/material/Alert";
 import Button from "@mui/material/Button";
+import Checkbox from "@mui/material/Checkbox";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import MuiLink from "@mui/material/Link";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
@@ -14,6 +17,7 @@ export default function FormularioRegistro() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [repeticion, setRepeticion] = useState("");
+  const [acepta, setAcepta] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
   const [pendiente, iniciarTransicion] = useTransition();
@@ -25,7 +29,7 @@ export default function FormularioRegistro() {
     setError(null);
     setAviso(null);
     iniciarTransicion(async () => {
-      const resultado = await registrarse(email, password, repeticion);
+      const resultado = await registrarse(email, password, repeticion, acepta);
       if (resultado.ok) setAviso(resultado.aviso);
       else setError(resultado.error);
     });
@@ -86,10 +90,27 @@ export default function FormularioRegistro() {
         helperText={noCoinciden ? "No coinciden" : " "}
       />
 
+      <FormControlLabel
+        control={
+          <Checkbox
+            checked={acepta}
+            onChange={(e) => setAcepta(e.target.checked)}
+            size="small"
+          />
+        }
+        label={
+          <Typography variant="body2" color="text.secondary">
+            Acepto los <MuiLink href="/terminos">terminos de uso</MuiLink> y el{" "}
+            <MuiLink href="/privacidad">aviso de privacidad</MuiLink>.
+          </Typography>
+        }
+        sx={{ alignItems: "flex-start", ml: 0, mr: 0 }}
+      />
+
       <Button
         type="submit"
         variant="contained"
-        disabled={pendiente || cortaDeMas || noCoinciden}
+        disabled={pendiente || cortaDeMas || noCoinciden || !acepta}
         fullWidth
       >
         {pendiente ? "Creando tu cuenta..." : "Crear mi cuenta"}

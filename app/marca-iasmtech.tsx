@@ -1,9 +1,21 @@
 import Image from "next/image";
 import Box from "@mui/material/Box";
+import Stack from "@mui/material/Stack";
+import MuiLink from "@mui/material/Link";
+import Typography from "@mui/material/Typography";
 
 export default function MarcaIasmtech() {
   return (
-    <Box sx={{ display: "flex", justifyContent: "center", pt: 2 }}>
+    <Stack spacing={1.5} sx={{ alignItems: "center", pt: 2 }}>
+      <Typography variant="caption" color="text.secondary">
+        <MuiLink href="/terminos" color="inherit">
+          Terminos
+        </MuiLink>
+        {" · "}
+        <MuiLink href="/privacidad" color="inherit">
+          Privacidad
+        </MuiLink>
+      </Typography>
       <Box
         component="a"
         href="https://iasmtech.com"
@@ -26,6 +38,6 @@ export default function MarcaIasmtech() {
           style={{ width: 132, height: "auto", display: "block" }}
         />
       </Box>
-    </Box>
+    </Stack>
   );
 }

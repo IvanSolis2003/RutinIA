@@ -31,12 +31,20 @@ async function mandarVerificacion(email: string, token: string) {
 export async function registrarse(
   correoCrudo: string,
   password: string,
-  repeticion: string
+  repeticion: string,
+  acepta: boolean = false
 ): Promise<Resultado> {
   const email = correoCrudo.trim().toLowerCase();
 
   if (!CORREO_VALIDO.test(email)) {
     return { ok: false, error: "Revisa el correo, no parece valido." };
+  }
+
+  if (!acepta) {
+    return {
+      ok: false,
+      error: "Para crear la cuenta tienes que aceptar los terminos y el aviso de privacidad.",
+    };
   }
 
   if (password.length < LARGO_MINIMO) {

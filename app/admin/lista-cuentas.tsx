@@ -9,7 +9,12 @@ import CardContent from "@mui/material/CardContent";
 import Chip from "@mui/material/Chip";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import { aprobarCuenta, revocarCuenta } from "./acciones";
+import Dialog from "@mui/material/Dialog";
+import DialogActions from "@mui/material/DialogActions";
+import DialogContent from "@mui/material/DialogContent";
+import DialogContentText from "@mui/material/DialogContentText";
+import DialogTitle from "@mui/material/DialogTitle";
+import { aprobarCuenta, eliminarCuenta, revocarCuenta } from "./acciones";
 
 export type Cuenta = {
   id: string;
@@ -31,12 +36,28 @@ export default function ListaCuentas({ cuentas }: { cuentas: Cuenta[] }) {
   const [aviso, setAviso] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pendiente, iniciarTransicion] = useTransition();
+  const [porEliminar, setPorEliminar] = useState<Cuenta | null>(null);
 
   function actuar(accion: "aprobar" | "revocar", id: string) {
     setAviso(null);
     setError(null);
     iniciarTransicion(async () => {
       const r = accion === "aprobar" ? await aprobarCuenta(id) : await revocarCuenta(id);
+      if (r.ok) {
+        setAviso(r.aviso);
+        router.refresh();
+      } else {
+        setError(r.error);
+      }
+    });
+  }
+
+  function confirmarEliminar(id: string) {
+    setPorEliminar(null);
+    setAviso(null);
+    setError(null);
+    iniciarTransicion(async () => {
+      const r = await eliminarCuenta(id);
       if (r.ok) {
         setAviso(r.aviso);
         router.refresh();
@@ -113,12 +134,47 @@ export default function ListaCuentas({ cuentas }: { cuentas: Cuenta[] }) {
                       Todavia no confirmo su correo. No se puede habilitar hasta que lo haga.
                     </Typography>
                   )}
+                  <Button
+                    variant="text"
+                    color="error"
+                    size="small"
+                    disabled={pendiente}
+                    onClick={() => setPorEliminar(cuenta)}
+                    sx={{ ml: "auto" }}
+                  >
+                    Eliminar
+                  </Button>
                 </Stack>
               )}
             </Stack>
           </CardContent>
         </Card>
       ))}
+
+      <Dialog open={porEliminar !== null} onClose={() => setPorEliminar(null)}>
+        {porEliminar && (
+          <>
+            <DialogTitle>¿Eliminar esta cuenta?</DialogTitle>
+            <DialogContent>
+              <DialogContentText>
+                Se borra <strong>{porEliminar.email}</strong> por completo: sus datos,
+                su equipamiento, sus rutinas, su historial, sus fotos de progreso y sus
+                conversaciones. Esto no se puede deshacer.
+              </DialogContentText>
+            </DialogContent>
+            <DialogActions>
+              <Button onClick={() => setPorEliminar(null)}>Cancelar</Button>
+              <Button
+                color="error"
+                variant="contained"
+                onClick={() => confirmarEliminar(porEliminar.id)}
+              >
+                Si, eliminar
+              </Button>
+            </DialogActions>
+          </>
+        )}
+      </Dialog>
     </Stack>
   );
 }

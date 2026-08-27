@@ -2,7 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
-import { exigirUsuarioId } from "@/lib/sesion";
+import { exigirUsuarioId, cerrarSesion } from "@/lib/sesion";
+import { eliminarCuentaDe } from "@/lib/eliminar-cuenta";
 
 export type Resultado = { ok: true; mensaje: string } | { ok: false; error: string };
 
@@ -32,6 +33,38 @@ export async function reiniciarEntrenamiento(): Promise<Resultado> {
   return {
     ok: true,
     mensaje: `Listo. Borramos ${idsRutinas.length} ${idsRutinas.length === 1 ? "rutina" : "rutinas"} y ${idsSesiones.length} ${idsSesiones.length === 1 ? "sesion" : "sesiones"}. Tus fotos y tus datos siguen ahi.`,
+  };
+}
+
+export async function eliminarMiCuenta(confirmacion: string): Promise<Resultado> {
+  const userId = await exigirUsuarioId();
+
+  const yo = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { email: true },
+  });
+
+  if (!yo) {
+    return { ok: false, error: "Tu cuenta ya no existe." };
+  }
+
+  if (confirmacion.trim().toLowerCase() !== yo.email.toLowerCase()) {
+    return { ok: false, error: "Escribe tu correo exactamente como aparece arriba para confirmar." };
+  }
+
+  const borrado = await eliminarCuentaDe(userId);
+
+  if (!borrado) {
+    return { ok: false, error: "Tu cuenta ya no existe." };
+  }
+
+  await cerrarSesion();
+
+  return {
+    ok: true,
+    mensaje: borrado.avisoDeFotos
+      ? `Tu cuenta fue eliminada. ${borrado.avisoDeFotos}`
+      : "Tu cuenta y todos tus datos fueron eliminados.",
   };
 }
 

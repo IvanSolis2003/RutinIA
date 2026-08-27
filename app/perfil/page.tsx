@@ -13,6 +13,7 @@ import { NIVELES, OBJETIVOS } from "@/lib/opciones";
 import BotonEnlace from "../boton-enlace";
 import BotonSalir from "../boton-salir";
 import ZonaReinicio from "./zona-reinicio";
+import ZonaEliminar from "./zona-eliminar";
 
 export const dynamic = "force-dynamic";
 
@@ -172,6 +173,10 @@ export default async function PerfilPage() {
         <Divider />
 
         <ZonaReinicio />
+
+        <Divider />
+
+        <ZonaEliminar email={usuario.email} />
 
         <Divider />
 

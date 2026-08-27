@@ -60,7 +60,7 @@ model UserEquipment {
   userId      String
   equipmentId String
 
-  user      User      @relation(fields: [userId], references: [id])
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   equipment Equipment @relation(fields: [equipmentId], references: [id])
 
   @@id([userId, equipmentId])
@@ -96,7 +96,7 @@ model Routine {
   active    Boolean  @default(true)
   createdAt DateTime @default(now())
 
-  user      User              @relation(fields: [userId], references: [id])
+  user      User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   exercises RoutineExercise[]
   sessions  WorkoutSession[]
 }
@@ -110,7 +110,7 @@ model RoutineExercise {
   targetReps Int
   targetKg   Float?
 
-  routine  Routine  @relation(fields: [routineId], references: [id])
+  routine  Routine  @relation(fields: [routineId], references: [id], onDelete: Cascade)
   exercise Exercise @relation(fields: [exerciseId], references: [id])
 }
 
@@ -122,8 +122,8 @@ model WorkoutSession {
   completed Boolean  @default(false)
   notes     String?
 
-  user    User          @relation(fields: [userId], references: [id])
-  routine Routine       @relation(fields: [routineId], references: [id])
+  user    User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  routine Routine       @relation(fields: [routineId], references: [id], onDelete: NoAction)
   logs    ExerciseLog[]
 }
 
@@ -135,7 +135,7 @@ model ExerciseLog {
   repsDone   Int
   kgUsed     Float?
 
-  session WorkoutSession @relation(fields: [sessionId], references: [id])
+  session WorkoutSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
 }
 
 model ProgressPhoto {
@@ -146,7 +146,7 @@ model ProgressPhoto {
   weightKg Float?
   takenAt  DateTime @default(now())
 
-  user User @relation(fields: [userId], references: [id])
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model AssistantConversation {
@@ -156,7 +156,7 @@ model AssistantConversation {
   content   String
   createdAt DateTime @default(now())
 
-  user User @relation(fields: [userId], references: [id])
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model Intento {

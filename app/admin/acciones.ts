@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { exigirUsuarioId, cerrarSesionesDe } from "@/lib/sesion";
 import { enviarCorreo, plantillaAprobacion } from "@/lib/correo";
+import { eliminarCuentaDe } from "@/lib/eliminar-cuenta";
 
 export type Resultado = { ok: true; aviso: string } | { ok: false; error: string };
 
@@ -56,6 +57,44 @@ export async function aprobarCuenta(id: string): Promise<Resultado> {
     aviso: envio.ok
       ? `${cuenta.email} habilitada y avisada por correo.`
       : `${cuenta.email} habilitada, pero no pudimos avisarle: ${envio.error}`,
+  };
+}
+
+export async function eliminarCuenta(id: string): Promise<Resultado> {
+  const yo = await exigirAdmin();
+
+  if (id === yo) {
+    return { ok: false, error: "No puedes eliminar tu propia cuenta desde aqui." };
+  }
+
+  const cuenta = await prisma.user.findUnique({
+    where: { id },
+    select: { esAdmin: true },
+  });
+
+  if (!cuenta) {
+    return { ok: false, error: "Esa cuenta ya no existe." };
+  }
+
+  if (cuenta.esAdmin) {
+    return { ok: false, error: "No puedes eliminar la cuenta de otro administrador." };
+  }
+
+  const borrado = await eliminarCuentaDe(id);
+
+  if (!borrado) {
+    return { ok: false, error: "Esa cuenta ya no existe." };
+  }
+
+  revalidatePath("/admin");
+
+  const detalle = borrado.fotos > 0 ? ` Se borraron ${borrado.fotos} fotos.` : "";
+
+  return {
+    ok: true,
+    aviso: borrado.avisoDeFotos
+      ? `${borrado.email} eliminada. ${borrado.avisoDeFotos}`
+      : `${borrado.email} eliminada por completo.${detalle}`,
   };
 }
 

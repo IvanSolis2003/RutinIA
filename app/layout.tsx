@@ -54,7 +54,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           <ThemeProvider theme={theme}>
             <CssBaseline />
             <EstadoConexion />
-            <Marco esAdmin={yo?.esAdmin ?? false}>{children}</Marco>
+            <Marco autenticado={userId !== null} esAdmin={yo?.esAdmin ?? false}>
+              {children}
+            </Marco>
             <RegistrarServiceWorker />
           </ThemeProvider>
         </AppRouterCacheProvider>

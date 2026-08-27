@@ -10,21 +10,23 @@ datasource db {
 }
 
 model User {
-  id                String    @id @default(cuid())
-  email             String    @unique
-  passwordHash      String?
-  emailVerificado   DateTime?
-  tokenVerificacion String?   @unique
-  tokenExpira       DateTime?
-  aprobado          Boolean   @default(false)
-  esAdmin           Boolean   @default(false)
-  name              String?
-  age               Int?
-  heightCm          Int?
-  weightKg          Float?
-  level             String
-  goal              String
-  createdAt         DateTime  @default(now())
+  id                  String    @id @default(cuid())
+  email               String    @unique
+  passwordHash        String?
+  emailVerificado     DateTime?
+  tokenVerificacion   String?   @unique
+  tokenExpira         DateTime?
+  tokenReinicio       String?   @unique
+  tokenReinicioExpira DateTime?
+  aprobado            Boolean   @default(false)
+  esAdmin             Boolean   @default(false)
+  name                String?
+  age                 Int?
+  heightCm            Int?
+  weightKg            Float?
+  level               String
+  goal                String
+  createdAt           DateTime  @default(now())
 
   equipment     UserEquipment[]
   routines      Routine[]

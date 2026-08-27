@@ -34,6 +34,36 @@ export function plantillaVerificacion(enlace: string): string {
 </html>`;
 }
 
+export function plantillaReinicio(enlace: string): string {
+  return `<!doctype html>
+<html lang="es">
+<body style="margin:0;padding:32px 16px;background:#EEF1F7;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+  <table role="presentation" cellpadding="0" cellspacing="0" style="max-width:480px;margin:0 auto;background:#FFFFFF;border-radius:14px;padding:32px;">
+    <tr><td>
+      <h1 style="margin:0 0 8px;font-size:24px;color:${TEXTO_PRINCIPAL};">Cambia tu contraseña</h1>
+      <p style="margin:0 0 24px;font-size:15px;line-height:1.6;color:${TEXTO_SECUNDARIO};">
+        Pediste una contraseña nueva para tu cuenta de RutinIA. Elige una desde aqui.
+      </p>
+      <a href="${enlace}" style="display:inline-block;background:${AZUL_ELECTRICO};color:#FFFFFF;text-decoration:none;padding:13px 26px;border-radius:9px;font-weight:600;font-size:15px;">
+        Elegir contraseña nueva
+      </a>
+      <p style="margin:24px 0 0;font-size:13px;line-height:1.6;color:${TEXTO_SECUNDARIO};">
+        Si el boton no funciona, copia esta direccion en tu navegador:<br>
+        <span style="color:${TEXTO_PRINCIPAL};word-break:break-all;">${enlace}</span>
+      </p>
+      <p style="margin:20px 0 0;font-size:13px;line-height:1.6;color:${TEXTO_SECUNDARIO};">
+        El enlace vence en 24 horas y sirve una sola vez. Al usarlo se cierran todas
+        las sesiones abiertas de tu cuenta.
+      </p>
+      <p style="margin:24px 0 0;font-size:12px;color:${TEXTO_SECUNDARIO};">
+        Si no fuiste tu, ignora este correo: tu contraseña actual sigue funcionando.
+      </p>
+    </td></tr>
+  </table>
+</body>
+</html>`;
+}
+
 export function plantillaAprobacion(): string {
   return `<!doctype html>
 <html lang="es">

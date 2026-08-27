@@ -63,6 +63,9 @@ export default function FormularioEntrar() {
       <BotonEnlace href="/registro" variant="text" fullWidth>
         Crear una cuenta
       </BotonEnlace>
+      <BotonEnlace href="/recuperar" variant="text" fullWidth>
+        Olvide mi contraseña
+      </BotonEnlace>
     </Stack>
   );
 }

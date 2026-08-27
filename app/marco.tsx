@@ -95,7 +95,15 @@ function titulo(ruta: string): string {
   return activo?.etiqueta ?? "RutinIA";
 }
 
-export default function Marco({ children, esAdmin }: { children: React.ReactNode; esAdmin?: boolean }) {
+export default function Marco({
+  children,
+  esAdmin,
+  autenticado,
+}: {
+  children: React.ReactNode;
+  esAdmin?: boolean;
+  autenticado?: boolean;
+}) {
   const ruta = usePathname();
   const router = useRouter();
   const tema = useTheme();
@@ -115,6 +123,7 @@ export default function Marco({ children, esAdmin }: { children: React.ReactNode
     });
   }
 
+  if (!autenticado) return <>{children}</>;
   if (SIN_MARCO.some((r) => ruta.startsWith(r))) return <>{children}</>;
 
   const enlace = (destino: Destino) => {

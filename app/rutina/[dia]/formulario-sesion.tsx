@@ -11,7 +11,12 @@ import Chip from "@mui/material/Chip";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
-import { aplicarDescarga, registrarSesion, type RegistroEnviado } from "./acciones";
+import {
+  aplicarDescarga,
+  cambiarEjercicio,
+  registrarSesion,
+  type RegistroEnviado,
+} from "./acciones";
 import MiniaturaEjercicio from "../../miniatura-ejercicio";
 import CronometroDescanso from "./cronometro-descanso";
 import { formatearTiempo } from "@/lib/descanso";
@@ -37,6 +42,7 @@ export default function FormularioSesion({ dayOfWeek, ejercicios, descanso }: Pr
   const [notas, setNotas] = useState("");
   const [pendiente, iniciarTransicion] = useTransition();
   const [descansando, setDescansando] = useState<{ vez: number; ejercicio: string } | null>(null);
+  const [cambiado, setCambiado] = useState<string | null>(null);
   const [valores, setValores] = useState<Record<string, RegistroEnviado>>(() =>
     Object.fromEntries(
       ejercicios.map((ejercicio) => [
@@ -53,6 +59,20 @@ export default function FormularioSesion({ dayOfWeek, ejercicios, descanso }: Pr
 
   function cambiar(id: string, campo: keyof RegistroEnviado, valor: string) {
     setValores((previos) => ({ ...previos, [id]: { ...previos[id], [campo]: valor } }));
+  }
+
+  function sustituir(routineExerciseId: string) {
+    setError(null);
+    setCambiado(null);
+    iniciarTransicion(async () => {
+      const resultado = await cambiarEjercicio(routineExerciseId);
+      if (resultado.ok) {
+        setCambiado(`Cambiamos ese ejercicio por ${resultado.nombre}.`);
+        router.refresh();
+      } else {
+        setError(resultado.error);
+      }
+    });
   }
 
   function descargar(routineExerciseId: string) {
@@ -81,6 +101,11 @@ export default function FormularioSesion({ dayOfWeek, ejercicios, descanso }: Pr
   return (
     <Stack spacing={2}>
       {error && <Alert severity="error">{error}</Alert>}
+      {cambiado && (
+        <Alert severity="info" onClose={() => setCambiado(null)}>
+          {cambiado}
+        </Alert>
+      )}
       {guardada && (
         <Alert severity="success">
           Sesion registrada. Ajustamos tus objetivos para la proxima vez.
@@ -170,19 +195,30 @@ export default function FormularioSesion({ dayOfWeek, ejercicios, descanso }: Pr
                 />
               </Stack>
 
-              <Button
-                variant="outlined"
-                size="small"
-                fullWidth
-                onClick={() =>
-                  setDescansando((previo) => ({
-                    vez: (previo?.vez ?? 0) + 1,
-                    ejercicio: ejercicio.nombre,
-                  }))
-                }
-              >
-                Descansar {formatearTiempo(descanso)}
-              </Button>
+              <Stack direction="row" spacing={1}>
+                <Button
+                  variant="outlined"
+                  size="small"
+                  fullWidth
+                  onClick={() =>
+                    setDescansando((previo) => ({
+                      vez: (previo?.vez ?? 0) + 1,
+                      ejercicio: ejercicio.nombre,
+                    }))
+                  }
+                >
+                  Descansar {formatearTiempo(descanso)}
+                </Button>
+                <Button
+                  variant="text"
+                  size="small"
+                  fullWidth
+                  disabled={pendiente}
+                  onClick={() => sustituir(ejercicio.id)}
+                >
+                  No puedo hacerlo
+                </Button>
+              </Stack>
             </Stack>
           </CardContent>
         </Card>

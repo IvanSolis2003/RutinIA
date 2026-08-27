@@ -8,6 +8,7 @@ import {
   siguienteObjetivo,
   type RegistroHistorico,
 } from "@/lib/progresion";
+import { esPrescribible } from "@/lib/motor-rutinas";
 
 export type RegistroEnviado = {
   routineExerciseId: string;
@@ -170,4 +171,75 @@ export async function aplicarDescarga(routineExerciseId: string): Promise<Result
   revalidatePath(`/rutina/${objetivo.dayOfWeek}`);
 
   return { ok: true };
+}
+
+export type Cambio =
+  | { ok: true; nombre: string }
+  | { ok: false; error: string };
+
+export async function cambiarEjercicio(routineExerciseId: string): Promise<Cambio> {
+  const userId = await exigirUsuarioId();
+
+  const linea = await prisma.routineExercise.findUnique({
+    where: { id: routineExerciseId },
+    select: {
+      exerciseId: true,
+      dayOfWeek: true,
+      routine: { select: { id: true, userId: true } },
+      exercise: { select: { muscleGroup: true } },
+    },
+  });
+
+  if (!linea || linea.routine.userId !== userId) {
+    return { ok: false, error: "Ese ejercicio no es de tu rutina." };
+  }
+
+  const equipamiento = await prisma.userEquipment.findMany({
+    where: { userId },
+    select: { equipmentId: true },
+  });
+
+  if (equipamiento.length === 0) {
+    return { ok: false, error: "Primero elige tu equipamiento en tu perfil." };
+  }
+
+  const mismoDia = await prisma.routineExercise.findMany({
+    where: { routineId: linea.routine.id, dayOfWeek: linea.dayOfWeek },
+    select: { exerciseId: true },
+  });
+  const yaEnElDia = new Set(mismoDia.map((e) => e.exerciseId));
+
+  const candidatos = await prisma.exercise.findMany({
+    where: {
+      muscleGroup: linea.exercise.muscleGroup,
+      id: { notIn: [...yaEnElDia] },
+      equipment: { some: { equipmentId: { in: equipamiento.map((e) => e.equipmentId) } } },
+    },
+    select: { id: true, name: true, imageUrl: true },
+  });
+
+  const posibles = candidatos.filter((c) => esPrescribible(c.name));
+
+  if (posibles.length === 0) {
+    return {
+      ok: false,
+      error: `No tenemos otro ejercicio de ${linea.exercise.muscleGroup} que puedas hacer con tu equipamiento.`,
+    };
+  }
+
+  // Preferimos los que tienen imagen: solo un tercio del catalogo la tiene, y
+  // sin foto es mas dificil saber como se hace el movimiento.
+  const conImagen = posibles.filter((c) => c.imageUrl !== null);
+  const pozo = conImagen.length > 0 ? conImagen : posibles;
+  const elegido = pozo[Math.floor(Math.random() * pozo.length)];
+
+  await prisma.routineExercise.update({
+    where: { id: routineExerciseId },
+    data: { exerciseId: elegido.id },
+  });
+
+  revalidatePath(`/rutina/${linea.dayOfWeek}`);
+  revalidatePath("/rutina");
+
+  return { ok: true, nombre: elegido.name };
 }

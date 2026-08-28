@@ -4,7 +4,8 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { prisma } from "@/lib/prisma";
 import { obtenerUsuarioId } from "@/lib/sesion";
-import { detectarEstancamiento, type RegistroHistorico } from "@/lib/progresion";
+import { detectarEstancamiento } from "@/lib/progresion";
+import { historialDeSeries } from "@/lib/series";
 import { descansoDe } from "@/lib/descanso";
 import { comoMedida } from "@/lib/medidas";
 import FormularioSesion from "./formulario-sesion";
@@ -69,21 +70,14 @@ export default async function SesionPage({ params }: PageProps<"/rutina/[dia]">)
     where: { exerciseId: { in: exerciseIds }, session: { userId } },
     select: {
       exerciseId: true,
-      setsDone: true,
+      sessionId: true,
       repsDone: true,
       kgUsed: true,
-      session: { select: { date: true } },
     },
     orderBy: { session: { date: "desc" } },
   });
 
-  const historialPorEjercicio = new Map<string, RegistroHistorico[]>();
-
-  for (const log of logs) {
-    const actual = historialPorEjercicio.get(log.exerciseId) ?? [];
-    actual.push({ setsDone: log.setsDone, repsDone: log.repsDone, kgUsed: log.kgUsed });
-    historialPorEjercicio.set(log.exerciseId, actual);
-  }
+  const historialPorEjercicio = historialDeSeries(logs);
 
   const ejercicios = rutina.exercises.map((ejercicio) => {
     const historial = historialPorEjercicio.get(ejercicio.exerciseId) ?? [];

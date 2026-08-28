@@ -10,10 +10,11 @@ import {
 } from "@/lib/progresion";
 import { esPrescribible } from "@/lib/motor-rutinas";
 import { comoMedida } from "@/lib/medidas";
+import { agruparSerie } from "@/lib/series";
 
-export type RegistroEnviado = {
+export type SerieEnviada = {
   routineExerciseId: string;
-  setsDone: string;
+  serie: number;
   repsDone: string;
   kgUsed: string;
 };
@@ -38,7 +39,7 @@ function aDecimalOpcional(valor: string, maximo: number): number | null | "inval
 
 export async function registrarSesion(
   dayOfWeek: number,
-  registros: RegistroEnviado[],
+  series: SerieEnviada[],
   notas: string
 ): Promise<Resultado> {
   const userId = await exigirUsuarioId();
@@ -59,37 +60,36 @@ export async function registrarSesion(
   }
 
   const porId = new Map(rutina.exercises.map((e) => [e.id, e]));
-  const validados: {
+  const validadas: {
     routineExercise: (typeof rutina.exercises)[number];
-    setsDone: number;
+    serie: number;
     repsDone: number;
     kgUsed: number | null;
   }[] = [];
 
-  for (const registro of registros) {
+  for (const registro of series) {
     const routineExercise = porId.get(registro.routineExerciseId);
 
     if (!routineExercise) {
       return { ok: false, error: "Hay un ejercicio que no pertenece a este dia." };
     }
 
-    const setsDone = aEntero(registro.setsDone, 0, 20);
-    if (setsDone === null) {
-      return { ok: false, error: "Las series tienen que estar entre 0 y 20." };
+    if (!Number.isInteger(registro.serie) || registro.serie < 1 || registro.serie > 20) {
+      return { ok: false, error: "El numero de serie no es valido." };
     }
 
     // Un isometrico puede llegar a 180 segundos de objetivo, asi que el tope
     // de 100 que sirve para repeticiones lo dejaria sin poder registrarse.
     const enSegundos = comoMedida(routineExercise.exercise.tipoMedida) === "segundos";
     const tope = enSegundos ? 600 : 100;
-    const repsDone = aEntero(registro.repsDone, 0, tope);
+    const repsDone = aEntero(registro.repsDone, 1, tope);
 
     if (repsDone === null) {
       return {
         ok: false,
         error: enSegundos
-          ? `Los segundos tienen que estar entre 0 y ${tope}.`
-          : `Las repeticiones tienen que estar entre 0 y ${tope}.`,
+          ? `Los segundos tienen que estar entre 1 y ${tope}.`
+          : `Las repeticiones tienen que estar entre 1 y ${tope}.`,
       };
     }
 
@@ -98,11 +98,22 @@ export async function registrarSesion(
       return { ok: false, error: "El peso tiene que estar entre 0 y 500 kg." };
     }
 
-    validados.push({ routineExercise, setsDone, repsDone, kgUsed });
+    validadas.push({ routineExercise, serie: registro.serie, repsDone, kgUsed });
   }
 
-  if (validados.length === 0) {
-    return { ok: false, error: "No hay nada que registrar." };
+  if (validadas.length === 0) {
+    return { ok: false, error: "Marca al menos una serie antes de guardar." };
+  }
+
+  const duplicadas = new Set(validadas.map((v) => `${v.routineExercise.id}:${v.serie}`));
+  if (duplicadas.size !== validadas.length) {
+    return { ok: false, error: "Llego una serie repetida." };
+  }
+
+  // Agrupamos por ejercicio para que la progresion siga razonando por sesion.
+  const porEjercicio = new Map<string, typeof validadas>();
+  for (const v of validadas) {
+    porEjercicio.set(v.routineExercise.id, [...(porEjercicio.get(v.routineExercise.id) ?? []), v]);
   }
 
   const sesion = await prisma.workoutSession.create({
@@ -112,9 +123,12 @@ export async function registrarSesion(
       completed: true,
       notes: notas.trim() || null,
       logs: {
-        create: validados.map((v) => ({
+        create: validadas.map((v) => ({
           exerciseId: v.routineExercise.exerciseId,
-          setsDone: v.setsDone,
+          serie: v.serie,
+          // setsDone queda en 1 porque cada fila ya es una serie; lo que antes
+          // era el total ahora sale de contar las filas.
+          setsDone: 1,
           repsDone: v.repsDone,
           kgUsed: v.kgUsed,
         })),
@@ -122,25 +136,22 @@ export async function registrarSesion(
     },
   });
 
-  for (const v of validados) {
-    const ultimo: RegistroHistorico = {
-      setsDone: v.setsDone,
-      repsDone: v.repsDone,
-      kgUsed: v.kgUsed,
-    };
+  for (const [, seriesDelEjercicio] of porEjercicio) {
+    const routineExercise = seriesDelEjercicio[0].routineExercise;
+    const ultimo: RegistroHistorico = agruparSerie(seriesDelEjercicio);
 
     const nuevo = siguienteObjetivo(
       {
-        targetSets: v.routineExercise.targetSets,
-        targetReps: v.routineExercise.targetReps,
-        targetKg: v.routineExercise.targetKg,
+        targetSets: routineExercise.targetSets,
+        targetReps: routineExercise.targetReps,
+        targetKg: routineExercise.targetKg,
       },
       ultimo,
-      comoMedida(v.routineExercise.exercise.tipoMedida)
+      comoMedida(routineExercise.exercise.tipoMedida)
     );
 
     await prisma.routineExercise.update({
-      where: { id: v.routineExercise.id },
+      where: { id: routineExercise.id },
       data: {
         targetSets: nuevo.targetSets,
         targetReps: nuevo.targetReps,

@@ -6,6 +6,7 @@ import Typography from "@mui/material/Typography";
 import { prisma } from "@/lib/prisma";
 import { contarPorSemana, ultimasSemanas } from "@/lib/resumen";
 import { fuerzaDeSerie, mejorFuerza, rotularVariacion, variacion } from "@/lib/fuerza";
+import { agruparSerie } from "@/lib/series";
 import EstadoVacio from "../estado-vacio";
 import GraficoBarras from "./grafico-barras";
 import GraficoLinea, { type Punto } from "./grafico-linea";
@@ -34,8 +35,8 @@ export default async function SeccionGraficos({ userId }: { userId: string }) {
       where: { session: { userId } },
       select: {
         exerciseId: true,
+        sessionId: true,
         repsDone: true,
-        setsDone: true,
         kgUsed: true,
         session: { select: { date: true } },
       },
@@ -52,9 +53,26 @@ export default async function SeccionGraficos({ userId }: { userId: string }) {
     valor: f.weightKg!,
   }));
 
-  const porEjercicio = new Map<string, typeof registros>();
+  // Cada fila es una serie. Las juntamos por sesion para que un dia de
+  // entrenamiento sea un punto del grafico y no cuatro.
+  const porEjercicioYSesion = new Map<string, Map<string, typeof registros>>();
   for (const registro of registros) {
-    porEjercicio.set(registro.exerciseId, [...(porEjercicio.get(registro.exerciseId) ?? []), registro]);
+    const sesiones = porEjercicioYSesion.get(registro.exerciseId) ?? new Map();
+    sesiones.set(registro.sessionId, [...(sesiones.get(registro.sessionId) ?? []), registro]);
+    porEjercicioYSesion.set(registro.exerciseId, sesiones);
+  }
+
+  type PorSesion = { fecha: Date; repsDone: number; kgUsed: number | null };
+
+  const porEjercicio = new Map<string, PorSesion[]>();
+  for (const [exerciseId, sesiones] of porEjercicioYSesion) {
+    porEjercicio.set(
+      exerciseId,
+      [...sesiones.values()].map((series) => ({
+        fecha: series[0].session.date,
+        ...agruparSerie(series),
+      }))
+    );
   }
 
   const candidatos = [...porEjercicio.entries()]
@@ -75,7 +93,7 @@ export default async function SeccionGraficos({ userId }: { userId: string }) {
     // La carga cruda miente: 4x10 con 20 kg y 4x5 con 20 kg dibujan el mismo
     // punto. La fuerza estimada incorpora las repeticiones.
     const conFuerza = lista
-      .map((r) => ({ fecha: r.session.date, fuerza: fuerzaDeSerie(r) }))
+      .map((r) => ({ fecha: r.fecha, fuerza: fuerzaDeSerie(r) }))
       .filter((p): p is { fecha: Date; fuerza: number } => p.fuerza !== null);
 
     const usaFuerza = conFuerza.length >= MINIMO_PARA_CURVA;
@@ -86,7 +104,7 @@ export default async function SeccionGraficos({ userId }: { userId: string }) {
       subtitulo: usaFuerza ? "Fuerza estimada por sesion" : "Repeticiones por sesion",
       puntos: (usaFuerza
         ? conFuerza.map((p) => ({ etiqueta: fechaCorta(p.fecha), valor: p.fuerza }))
-        : lista.map((r) => ({ etiqueta: fechaCorta(r.session.date), valor: r.repsDone }))) as Punto[],
+        : lista.map((r) => ({ etiqueta: fechaCorta(r.fecha), valor: r.repsDone }))) as Punto[],
     };
   });
 

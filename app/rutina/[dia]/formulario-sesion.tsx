@@ -20,7 +20,7 @@ import {
   aplicarDescarga,
   cambiarEjercicio,
   registrarSesion,
-  type RegistroEnviado,
+  type SerieEnviada,
 } from "./acciones";
 import MiniaturaEjercicio from "../../miniatura-ejercicio";
 import CronometroDescanso from "./cronometro-descanso";
@@ -40,6 +40,8 @@ export type EjercicioDelDia = {
   ultimo: { setsDone: number; repsDone: number; kgUsed: number | null } | null;
 };
 
+type SerieEnCurso = { repsDone: string; kgUsed: string; hecha: boolean };
+
 type Props = { dayOfWeek: number; ejercicios: EjercicioDelDia[]; descanso: number };
 
 export default function FormularioSesion({ dayOfWeek, ejercicios, descanso }: Props) {
@@ -51,23 +53,43 @@ export default function FormularioSesion({ dayOfWeek, ejercicios, descanso }: Pr
   const [descansando, setDescansando] = useState<{ vez: number; ejercicio: string } | null>(null);
   const [cambiado, setCambiado] = useState<string | null>(null);
   const [preguntando, setPreguntando] = useState<{ id: string; nombre: string } | null>(null);
-  const [valores, setValores] = useState<Record<string, RegistroEnviado>>(() =>
+  const [series, setSeries] = useState<Record<string, SerieEnCurso[]>>(() =>
     Object.fromEntries(
       ejercicios.map((ejercicio) => [
         ejercicio.id,
-        {
-          routineExerciseId: ejercicio.id,
-          setsDone: String(ejercicio.targetSets),
+        Array.from({ length: ejercicio.targetSets }, () => ({
           repsDone: String(ejercicio.targetReps),
           kgUsed: ejercicio.targetKg !== null ? String(ejercicio.targetKg) : "",
-        },
+          hecha: false,
+        })),
       ])
     )
   );
 
-  function cambiar(id: string, campo: keyof RegistroEnviado, valor: string) {
-    setValores((previos) => ({ ...previos, [id]: { ...previos[id], [campo]: valor } }));
+  function cambiarSerie(id: string, indice: number, campo: "repsDone" | "kgUsed", valor: string) {
+    setSeries((previas) => ({
+      ...previas,
+      [id]: previas[id].map((s, i) => (i === indice ? { ...s, [campo]: valor } : s)),
+    }));
   }
+
+  function marcarSerie(id: string, indice: number, nombre: string) {
+    const seDaPorHecha = !series[id][indice].hecha;
+
+    setSeries((previas) => ({
+      ...previas,
+      [id]: previas[id].map((s, i) => (i === indice ? { ...s, hecha: seDaPorHecha } : s)),
+    }));
+
+    // Terminar una serie arranca el descanso: eran dos botones separados que
+    // en la practica siempre se aprietan juntos.
+    if (seDaPorHecha) {
+      setDescansando((previo) => ({ vez: (previo?.vez ?? 0) + 1, ejercicio: nombre }));
+    }
+  }
+
+  const hechas = Object.values(series).flat().filter((s) => s.hecha).length;
+  const totales = Object.values(series).flat().length;
 
   function sustituir(routineExerciseId: string, paraSiempre: boolean) {
     setPreguntando(null);
@@ -99,8 +121,26 @@ export default function FormularioSesion({ dayOfWeek, ejercicios, descanso }: Pr
 
   function guardar() {
     setError(null);
+
+    const aEnviar: SerieEnviada[] = Object.entries(series).flatMap(([id, lista]) =>
+      lista
+        .map((s, indice) => ({ ...s, serie: indice + 1 }))
+        .filter((s) => s.hecha)
+        .map((s) => ({
+          routineExerciseId: id,
+          serie: s.serie,
+          repsDone: s.repsDone,
+          kgUsed: s.kgUsed,
+        }))
+    );
+
+    if (aEnviar.length === 0) {
+      setError("Marca al menos una serie con el boton Ok antes de guardar.");
+      return;
+    }
+
     iniciarTransicion(async () => {
-      const resultado = await registrarSesion(dayOfWeek, Object.values(valores), notas);
+      const resultado = await registrarSesion(dayOfWeek, aEnviar, notas);
 
       if (resultado.ok) {
         setGuardada(true);
@@ -189,26 +229,50 @@ export default function FormularioSesion({ dayOfWeek, ejercicios, descanso }: Pr
                 )}
               </Stack>
 
-              <Stack direction="row" spacing={1.5}>
-                <TextField
-                  label="Series"
-                  type="number"
-                  value={valores[ejercicio.id].setsDone}
-                  onChange={(e) => cambiar(ejercicio.id, "setsDone", e.target.value)}
-                />
-                <TextField
-                  label={rotularCantidad(ejercicio.tipoMedida)}
-                  type="number"
-                  value={valores[ejercicio.id].repsDone}
-                  onChange={(e) => cambiar(ejercicio.id, "repsDone", e.target.value)}
-                />
-                <TextField
-                  label="Kg"
-                  type="number"
-                  value={valores[ejercicio.id].kgUsed}
-                  onChange={(e) => cambiar(ejercicio.id, "kgUsed", e.target.value)}
-                  placeholder="opcional"
-                />
+              <Stack spacing={1}>
+                {series[ejercicio.id].map((serie, indice) => (
+                  <Stack
+                    key={indice}
+                    direction="row"
+                    spacing={1}
+                    sx={{ alignItems: "center" }}
+                  >
+                    <Typography
+                      variant="caption"
+                      color={serie.hecha ? "primary.main" : "text.secondary"}
+                      sx={{ width: 22, fontWeight: 600, flexShrink: 0 }}
+                    >
+                      {indice + 1}
+                    </Typography>
+                    <TextField
+                      label={rotularCantidad(ejercicio.tipoMedida)}
+                      type="number"
+                      size="small"
+                      value={serie.repsDone}
+                      onChange={(e) => cambiarSerie(ejercicio.id, indice, "repsDone", e.target.value)}
+                      sx={{ flex: 1 }}
+                    />
+                    <TextField
+                      label="Kg"
+                      type="number"
+                      size="small"
+                      value={serie.kgUsed}
+                      onChange={(e) => cambiarSerie(ejercicio.id, indice, "kgUsed", e.target.value)}
+                      placeholder="opcional"
+                      sx={{ flex: 1 }}
+                    />
+                    <Button
+                      variant={serie.hecha ? "contained" : "outlined"}
+                      size="small"
+                      onClick={() => marcarSerie(ejercicio.id, indice, ejercicio.nombre)}
+                      sx={{ minWidth: 52, flexShrink: 0 }}
+                      aria-pressed={serie.hecha}
+                      aria-label={`Serie ${indice + 1}${serie.hecha ? ", hecha" : ""}`}
+                    >
+                      {serie.hecha ? "✓" : "Ok"}
+                    </Button>
+                  </Stack>
+                ))}
               </Stack>
 
               <Stack direction="row" spacing={1}>
@@ -250,7 +314,9 @@ export default function FormularioSesion({ dayOfWeek, ejercicios, descanso }: Pr
       />
 
       <Button variant="contained" onClick={guardar} disabled={pendiente} fullWidth>
-        {pendiente ? "Guardando..." : "Guardar entrenamiento"}
+        {pendiente
+          ? "Guardando..."
+          : `Guardar entrenamiento (${hechas}/${totales} series)`}
       </Button>
 
       <Dialog open={preguntando !== null} onClose={() => setPreguntando(null)} fullWidth maxWidth="xs">

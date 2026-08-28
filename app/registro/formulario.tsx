@@ -9,7 +9,7 @@ import MuiLink from "@mui/material/Link";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
-import { LARGO_MINIMO } from "@/lib/password";
+import { LARGO_MINIMO_PASSWORD as LARGO_MINIMO } from "@/lib/opciones";
 import { registrarse } from "./acciones";
 import BotonEnlace from "../boton-enlace";
 

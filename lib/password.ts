@@ -9,7 +9,7 @@ const derivar = promisify(scrypt) as (
 
 const LARGO_SAL = 16;
 const LARGO_CLAVE = 64;
-export const LARGO_MINIMO = 8;
+
 
 export async function hashearPassword(password: string): Promise<string> {
   const sal = randomBytes(LARGO_SAL);

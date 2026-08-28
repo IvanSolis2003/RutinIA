@@ -1,7 +1,8 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
-import { hashearPassword, LARGO_MINIMO } from "@/lib/password";
+import { hashearPassword } from "@/lib/password";
+import { LARGO_MINIMO_PASSWORD as LARGO_MINIMO } from "@/lib/opciones";
 import { enviarCorreo, plantillaReinicio } from "@/lib/correo";
 import { baseDeLaApp, nuevoToken, vencimiento, tokenVigente } from "@/lib/cuentas";
 import { cerrarSesionesDe } from "@/lib/sesion";

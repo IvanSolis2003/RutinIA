@@ -1,6 +1,7 @@
 import { PrismaClient } from "../app/generated/prisma/client.ts";
 import { PrismaNeon } from "@prisma/adapter-neon";
-import { hashearPassword, LARGO_MINIMO } from "../lib/password.ts";
+import { hashearPassword } from "../lib/password.ts";
+import { LARGO_MINIMO_PASSWORD as LARGO_MINIMO } from "../lib/opciones.ts";
 import { VALORES_NIVEL, VALORES_OBJETIVO } from "../lib/opciones.ts";
 import "dotenv/config";
 

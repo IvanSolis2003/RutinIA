@@ -33,3 +33,7 @@ export const DIAS_SEMANA = [
 ] as const;
 
 export const DIAS_SUGERIDOS = [1, 3, 5];
+
+// Vive aca y no en lib/password porque lo leen componentes de cliente: ese
+// modulo usa node:crypto y arrastrarlo al navegador rompe el bundle entero.
+export const LARGO_MINIMO_PASSWORD = 8;

@@ -138,16 +138,11 @@ export default function Marco({
         selected={activo}
         onClick={() => setAbierto(false)}
         aria-current={activo ? "page" : undefined}
-        sx={{
-          borderRadius: 2,
-          mx: 1,
-          mb: 0.5,
-          minHeight: 46,
-          color: activo ? "primary.main" : "text.primary",
-          "&.Mui-selected": { bgcolor: "action.selected" },
-        }}
+        // El color y el fondo del item activo los define el tema, con el
+        // tinte azul que Berry reserva para esto. Fijarlos aqui los pisaba.
+        sx={{ mx: 1, mb: 0.5, minHeight: 46 }}
       >
-        <ListItemIcon sx={{ minWidth: 38, color: "inherit" }}>{destino.icono}</ListItemIcon>
+        <ListItemIcon sx={{ color: "inherit" }}>{destino.icono}</ListItemIcon>
         <ListItemText
           primary={destino.etiqueta}
           slotProps={{ primary: { sx: { fontWeight: activo ? 700 : 500, fontSize: "0.95rem" } } }}

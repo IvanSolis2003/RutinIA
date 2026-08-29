@@ -64,6 +64,47 @@ export function plantillaReinicio(enlace: string): string {
 </html>`;
 }
 
+export function plantillaRecordatorio(
+  motivos: readonly string[],
+  base: string,
+  nombre: string | null
+): string {
+  const saludo = nombre ? `Hola ${nombre},` : "Hola,";
+
+  const bloques = motivos.map((motivo) =>
+    motivo === "entrenar"
+      ? `<p style="margin:0 0 20px;font-size:15px;line-height:1.6;color:${TEXTO_SECUNDARIO};">
+           Hoy es uno de tus dias de entrenamiento y todavia no registraste la sesion.
+         </p>
+         <a href="${base}/rutina" style="display:inline-block;background:${AZUL_ELECTRICO};color:#FFFFFF;text-decoration:none;padding:13px 26px;border-radius:9px;font-weight:600;font-size:15px;">
+           Ver mi rutina de hoy
+         </a>`
+      : `<p style="margin:24px 0 20px;font-size:15px;line-height:1.6;color:${TEXTO_SECUNDARIO};">
+           Hace un mes que no te sacas fotos de progreso. Son las que despues te dejan
+           comparar y ver el cambio.
+         </p>
+         <a href="${base}/progreso" style="display:inline-block;background:#FFFFFF;color:${AZUL_ELECTRICO};text-decoration:none;padding:12px 25px;border-radius:9px;font-weight:600;font-size:15px;border:1px solid ${AZUL_ELECTRICO};">
+           Sacarme las fotos
+         </a>`
+  );
+
+  return `<!doctype html>
+<html lang="es">
+<body style="margin:0;padding:32px 16px;background:#EEF1F7;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+  <table role="presentation" cellpadding="0" cellspacing="0" style="max-width:480px;margin:0 auto;background:#FFFFFF;border-radius:14px;padding:32px;">
+    <tr><td>
+      <h1 style="margin:0 0 8px;font-size:22px;color:${TEXTO_PRINCIPAL};">${saludo}</h1>
+      ${bloques.join("")}
+      <p style="margin:28px 0 0;font-size:12px;line-height:1.6;color:${TEXTO_SECUNDARIO};">
+        Si prefieres no recibir estos avisos, los puedes apagar en tu perfil:
+        <a href="${base}/perfil" style="color:${TEXTO_SECUNDARIO};">${base}/perfil</a>
+      </p>
+    </td></tr>
+  </table>
+</body>
+</html>`;
+}
+
 export function plantillaAprobacion(): string {
   return `<!doctype html>
 <html lang="es">

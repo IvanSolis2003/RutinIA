@@ -28,6 +28,8 @@ model User {
   goal                String
   diasEntrenamiento   Int[]
   minutosPorSesion    Int?
+  recordatorios       Boolean   @default(true)
+  ultimoRecordatorio  DateTime?
   createdAt           DateTime  @default(now())
 
   equipment     UserEquipment[]

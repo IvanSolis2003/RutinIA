@@ -15,6 +15,7 @@ import BotonSalir from "../boton-salir";
 import ZonaReinicio from "./zona-reinicio";
 import ZonaEliminar from "./zona-eliminar";
 import EjerciciosDescartados from "./ejercicios-descartados";
+import InterruptorRecordatorios from "./interruptor-recordatorios";
 
 export const dynamic = "force-dynamic";
 
@@ -182,6 +183,10 @@ export default async function PerfilPage() {
             Editar mis datos personales
           </BotonEnlace>
         </Stack>
+
+        <Divider />
+
+        <InterruptorRecordatorios activos={usuario.recordatorios} />
 
         <Divider />
 

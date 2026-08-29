@@ -78,3 +78,19 @@ export async function borrarConversacion(): Promise<Resultado> {
 
   return { ok: true, mensaje: `Borramos ${count} ${count === 1 ? "mensaje" : "mensajes"} del asistente.` };
 }
+
+export async function cambiarRecordatorios(activos: boolean): Promise<Resultado> {
+  const userId = await exigirUsuarioId();
+
+  await prisma.user.update({
+    where: { id: userId },
+    data: { recordatorios: activos },
+  });
+
+  revalidatePath("/perfil");
+
+  return {
+    ok: true,
+    mensaje: activos ? "Te vamos a avisar." : "No te vamos a escribir mas.",
+  };
+}

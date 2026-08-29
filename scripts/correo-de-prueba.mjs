@@ -26,3 +26,8 @@ export function correosEnviados() {
 export function limpiarCorreos() {
   enviados.length = 0;
 }
+
+export function plantillaRecordatorio(motivos, base, nombre) {
+  const saludo = nombre ? `Hola ${nombre}` : "Hola";
+  return `${saludo} | motivos: ${motivos.join(",")} | ${base}/rutina ${base}/progreso ${base}/perfil`;
+}

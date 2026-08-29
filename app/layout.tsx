@@ -8,6 +8,7 @@ import { AZUL_ELECTRICO } from "@/lib/colores";
 import RegistrarServiceWorker from "./registrar-sw";
 import EstadoConexion from "./estado-conexion";
 import Marco from "./marco";
+import FondoAnimado from "./fondo-animado";
 import { prisma } from "@/lib/prisma";
 import { obtenerUsuarioId } from "@/lib/sesion";
 import "./globals.css";
@@ -53,10 +54,15 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <AppRouterCacheProvider options={{ key: "mui" }}>
           <ThemeProvider theme={theme}>
             <CssBaseline />
+            <FondoAnimado />
             <EstadoConexion />
-            <Marco autenticado={userId !== null} esAdmin={yo?.esAdmin ?? false}>
-              {children}
-            </Marco>
+            {/* El fondo va fijo en z-index 0, asi que el contenido necesita su
+                propio contexto por encima o quedaria tapado. */}
+            <div style={{ position: "relative", zIndex: 1 }}>
+              <Marco autenticado={userId !== null} esAdmin={yo?.esAdmin ?? false}>
+                {children}
+              </Marco>
+            </div>
             <RegistrarServiceWorker />
           </ThemeProvider>
         </AppRouterCacheProvider>

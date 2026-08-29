@@ -1,3 +1,4 @@
+import Alert from "@mui/material/Alert";
 import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
 import Divider from "@mui/material/Divider";
@@ -7,6 +8,7 @@ import { prisma } from "@/lib/prisma";
 import { contarPorSemana, ultimasSemanas } from "@/lib/resumen";
 import { fuerzaDeSerie, mejorFuerza, rotularVariacion, variacion } from "@/lib/fuerza";
 import { agruparSerie } from "@/lib/series";
+import { contarVolumen, detectarDesbalance, rotularDesbalance } from "@/lib/volumen";
 import EstadoVacio from "../estado-vacio";
 import GraficoBarras from "./grafico-barras";
 import GraficoLinea, { type Punto } from "./grafico-linea";
@@ -108,6 +110,27 @@ export default async function SeccionGraficos({ userId }: { userId: string }) {
     };
   });
 
+  // Volumen por grupo muscular: series hechas, no prescritas. ExerciseLog no
+  // tiene relacion con Exercise, asi que el grupo se busca aparte.
+  const gruposPorEjercicio = new Map(
+    (
+      await prisma.exercise.findMany({
+        where: { id: { in: [...new Set(registros.map((r) => r.exerciseId))] } },
+        select: { id: true, muscleGroup: true },
+      })
+    ).map((e) => [e.id, e.muscleGroup])
+  );
+
+  const volumen = contarVolumen(
+    registros.map((r) => ({
+      muscleGroup: gruposPorEjercicio.get(r.exerciseId) ?? "otro",
+      series: 1,
+    }))
+  );
+
+  const desbalance = detectarDesbalance(volumen);
+  const haySeries = volumen.some((v) => v.series > 0);
+
   const marcas = candidatos
     .map(([exerciseId, lista]) => {
       const series = lista.map((r) => ({ repsDone: r.repsDone, kgUsed: r.kgUsed }));
@@ -159,6 +182,24 @@ export default async function SeccionGraficos({ userId }: { userId: string }) {
                 puntos={pesoCorporal}
                 unidad="kg"
               />
+            </>
+          )}
+
+          {haySeries && (
+            <>
+              <Divider />
+              <GraficoBarras
+                titulo="Volumen por grupo muscular"
+                subtitulo="Series que registraste, de todas tus sesiones"
+                barras={volumen.map((v) => ({ etiqueta: v.grupo, valor: v.series }))}
+                unidad="series"
+              />
+              {desbalance && (
+                <Alert severity="info">
+                  {rotularDesbalance(desbalance)} Puedes emparejarlo cambiando algun
+                  ejercicio o eligiendo mas dias de entrenamiento.
+                </Alert>
+              )}
             </>
           )}
 

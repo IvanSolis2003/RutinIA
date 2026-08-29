@@ -12,7 +12,7 @@ import LinearProgress from "@mui/material/LinearProgress";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
-import { LIMITE_DIARIO } from "@/lib/gemini";
+import { LIMITE_MENSAJES_DIARIOS as LIMITE_DIARIO } from "@/lib/opciones";
 import { RESPUESTAS_ARMADAS } from "@/lib/respuestas-armadas";
 import { enviarMensaje } from "./acciones";
 

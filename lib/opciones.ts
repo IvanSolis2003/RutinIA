@@ -37,3 +37,9 @@ export const DIAS_SUGERIDOS = [1, 3, 5];
 // Vive aca y no en lib/password porque lo leen componentes de cliente: ese
 // modulo usa node:crypto y arrastrarlo al navegador rompe el bundle entero.
 export const LARGO_MINIMO_PASSWORD = 8;
+
+// Los topes del asistente viven aca y no en lib/gemini porque los lee el
+// chat, que es un componente de cliente: importarlos desde alli arrastraria
+// al navegador el modulo que maneja la API key.
+export const LIMITE_MENSAJES_DIARIOS = 20;
+export const LIMITE_MENSAJES_GLOBAL = 180;

@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
+import MuiLink from "@mui/material/Link";
 import AppBar from "@mui/material/AppBar";
 import Box from "@mui/material/Box";
 import Divider from "@mui/material/Divider";
@@ -217,8 +218,38 @@ export default function Marco({
           <ListItemText primary="Cerrar sesion" slotProps={{ primary: { sx: { fontSize: "0.9rem" } } }} />
         </ListItemButton>
 
-        <Box sx={{ display: "flex", justifyContent: "center", pt: 1.5, opacity: 0.8 }}>
-          <Image src="/logo-iasmtech.png" alt="iasmtech" width={640} height={280} style={{ width: 108, height: "auto" }} />
+        <Box
+          sx={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            gap: 1,
+            pt: 1.5,
+            pb: 1,
+          }}
+        >
+          <Box sx={{ opacity: 0.8 }}>
+            <Image src="/logo-iasmtech.png" alt="iasmtech" width={640} height={280} style={{ width: 108, height: "auto" }} />
+          </Box>
+          <Typography
+            variant="caption"
+            color="text.secondary"
+            sx={{ textAlign: "center", fontSize: "0.72rem", px: 1 }}
+          >
+            Desarrollado con{" "}
+            <Box component="span" aria-label="amor" role="img" sx={{ color: "#E0245E" }}>
+              ❤️
+            </Box>{" "}
+            por{" "}
+            <MuiLink
+              href="https://iasmtech.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              color="inherit"
+            >
+              iasmtech.com
+            </MuiLink>
+          </Typography>
         </Box>
       </Box>
     </Box>

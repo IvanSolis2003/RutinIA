@@ -38,6 +38,22 @@ export default function MarcaIasmtech() {
           style={{ width: 132, height: "auto", display: "block" }}
         />
       </Box>
+
+      <Typography variant="caption" color="text.secondary">
+        Desarrollado con{" "}
+        <Box component="span" aria-label="amor" role="img" sx={{ color: "#E0245E" }}>
+          ❤️
+        </Box>{" "}
+        por{" "}
+        <MuiLink
+          href="https://iasmtech.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          color="inherit"
+        >
+          iasmtech.com
+        </MuiLink>
+      </Typography>
     </Stack>
   );
 }

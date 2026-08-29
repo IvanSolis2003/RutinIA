@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import { Geist, Geist_Mono } from "next/font/google";
 import { AppRouterCacheProvider } from "@mui/material-nextjs/v16-appRouter";
 import { ThemeProvider } from "@mui/material/styles";
@@ -64,6 +65,11 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               </Marco>
             </div>
             <RegistrarServiceWorker />
+            <Script
+              src="https://iasm-pulse.vercel.app/track.js"
+              data-site="rutinia.iasmtech.com"
+              strategy="afterInteractive"
+            />
           </ThemeProvider>
         </AppRouterCacheProvider>
       </body>

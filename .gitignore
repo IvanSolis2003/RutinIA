@@ -48,3 +48,9 @@ yarn-error.log*
 next-env.d.ts
 
 /app/generated/prisma
+
+# capturas de las sondas de verificacion
+*-berry.png
+fondo-*.png
+prod*.png
+vista.png

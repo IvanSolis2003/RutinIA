@@ -9,11 +9,13 @@ import { prisma } from "@/lib/prisma";
 import { obtenerUsuarioId } from "@/lib/sesion";
 import { detectarEstancamiento } from "@/lib/progresion";
 import { historialDeSeries } from "@/lib/series";
+import { calcularRecuperacion } from "@/lib/recuperacion";
 import { tieneEquipamiento } from "@/lib/perfil";
 import { comoMedida, rotularObjetivo } from "@/lib/medidas";
 import BotonEnlace from "../boton-enlace";
 import MiniaturaEjercicio from "../miniatura-ejercicio";
 import BotonGenerar from "./boton-generar";
+import PanelRecuperacion from "./panel-recuperacion";
 
 export const dynamic = "force-dynamic";
 
@@ -103,6 +105,30 @@ export default async function RutinaPage() {
 
   const historialPorEjercicio = historialDeSeries(logs);
 
+  // Para la recuperacion necesitamos todo el historial con fechas, no solo los
+  // ejercicios de la rutina actual.
+  const conFecha = await prisma.exerciseLog.findMany({
+    where: { session: { userId } },
+    select: { exerciseId: true, session: { select: { date: true } } },
+    orderBy: { session: { date: "desc" } },
+    take: 500,
+  });
+
+  const gruposDeLogs = new Map(
+    (
+      await prisma.exercise.findMany({
+        where: { id: { in: [...new Set(conFecha.map((l) => l.exerciseId))] } },
+        select: { id: true, muscleGroup: true },
+      })
+    ).map((e) => [e.id, e.muscleGroup])
+  );
+
+  const recuperacion = calcularRecuperacion(
+    conFecha
+      .map((l) => ({ grupo: gruposDeLogs.get(l.exerciseId), fecha: l.session.date }))
+      .filter((t): t is { grupo: string; fecha: Date } => t.grupo !== undefined)
+  );
+
   const sesionesHechas = await prisma.workoutSession.count({
     where: { userId, routineId: rutina.id, completed: true },
   });
@@ -130,6 +156,8 @@ export default async function RutinaPage() {
             {sesionesHechas === 1 ? "sesion registrada" : "sesiones registradas"}
           </Typography>
         </Stack>
+
+        <PanelRecuperacion recuperacion={recuperacion} />
 
         {dias.map((dia) => (
           <Card key={dia}>

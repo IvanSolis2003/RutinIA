@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { exigirUsuarioId } from "@/lib/sesion";
 import { EQUIPO_PESO_CORPORAL } from "@/lib/opciones";
 import { generarPlan, inicioDeSemana, type EjercicioDisponible } from "@/lib/motor-rutinas";
+import { calcularRecuperacion, gruposPorFrescura } from "@/lib/recuperacion";
 
 export type Resultado = { ok: true } | { ok: false; error: string };
 
@@ -36,6 +37,30 @@ export async function generarRutina(soloPesoCorporal = false): Promise<Resultado
     ? { equipment: { name: EQUIPO_PESO_CORPORAL } }
     : { equipmentId: { in: equipmentIds } };
 
+  const logs = await prisma.exerciseLog.findMany({
+    where: { session: { userId } },
+    select: { exerciseId: true, session: { select: { date: true } } },
+    orderBy: { session: { date: "desc" } },
+    take: 500,
+  });
+
+  const gruposDeLogs = new Map(
+    (
+      await prisma.exercise.findMany({
+        where: { id: { in: [...new Set(logs.map((l) => l.exerciseId))] } },
+        select: { id: true, muscleGroup: true },
+      })
+    ).map((e) => [e.id, e.muscleGroup])
+  );
+
+  const frescura = gruposPorFrescura(
+    calcularRecuperacion(
+      logs
+        .map((l) => ({ grupo: gruposDeLogs.get(l.exerciseId), fecha: l.session.date }))
+        .filter((t): t is { grupo: string; fecha: Date } => t.grupo !== undefined)
+    )
+  );
+
   const excluidos = await prisma.ejercicioExcluido.findMany({
     where: { userId },
     select: { exerciseId: true },
@@ -63,7 +88,8 @@ export async function generarRutina(soloPesoCorporal = false): Promise<Resultado
     usuario.goal,
     disponibles,
     usuario.diasEntrenamiento,
-    usuario.minutosPorSesion
+    usuario.minutosPorSesion,
+    frescura
   );
 
   if (plan.ejercicios.length === 0) {

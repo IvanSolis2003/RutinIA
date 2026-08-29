@@ -157,12 +157,25 @@ function agruparPorMusculo(
   return grupos;
 }
 
+// Reordena los grupos de un dia poniendo primero los mas descansados. Como el
+// presupuesto de tiempo recorta por el final, lo que se cae es lo fatigado.
+export function ordenarPorFrescura(grupos: string[], frescura: string[]): string[] {
+  if (frescura.length === 0) return grupos;
+
+  const posicion = new Map(frescura.map((g, i) => [g, i]));
+
+  return [...grupos].sort(
+    (a, b) => (posicion.get(a) ?? Number.MAX_SAFE_INTEGER) - (posicion.get(b) ?? Number.MAX_SAFE_INTEGER)
+  );
+}
+
 export function generarPlan(
   nivel: string,
   objetivo: string,
   disponibles: EjercicioDisponible[],
   diasElegidos?: number[],
-  minutosPorSesion?: number | null
+  minutosPorSesion?: number | null,
+  frescura: string[] = []
 ): Plan {
   // Si la persona nos dijo cuando puede entrenar, mandan sus dias. Si no,
   // caemos en la regla vieja de deducirlos del nivel de experiencia.
@@ -200,10 +213,12 @@ export function generarPlan(
     const dayOfWeek = calendario[indiceDia];
     const usadosHoy = new Set<string>();
 
+    const grupos = ordenarPorFrescura(split[indiceDia], frescura);
+
     for (let vuelta = 0; vuelta < vueltas; vuelta++) {
       let agregoAlguno = false;
 
-      for (const grupo of split[indiceDia]) {
+      for (const grupo of grupos) {
         if (usadosHoy.size >= tope) break;
 
         const pool = porMusculo.get(grupo);

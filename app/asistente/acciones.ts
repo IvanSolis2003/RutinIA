@@ -3,7 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { exigirUsuarioId } from "@/lib/sesion";
-import { LIMITE_DIARIO, preguntar, type Turno } from "@/lib/gemini";
+import { LIMITE_GLOBAL_DIARIO, LIMITE_DIARIO, preguntar, type Turno } from "@/lib/gemini";
+
+export type Restantes = { restantes: number; limitadoPorLaBolsa: boolean };
 
 export type Resultado =
   | { ok: true; texto: string; restantes: number }
@@ -24,6 +26,26 @@ export async function contarUsadosHoy(userId: string): Promise<number> {
   });
 }
 
+export async function contarGlobalesHoy(): Promise<number> {
+  return prisma.assistantConversation.count({
+    where: { role: "user", createdAt: { gte: inicioDelDia() } },
+  });
+}
+
+// Lo que de verdad le queda a esta persona: lo suyo o lo que quede en la
+// bolsa compartida, lo que sea menor.
+export async function contarRestantes(userId: string): Promise<Restantes> {
+  const [propios, globales] = await Promise.all([contarUsadosHoy(userId), contarGlobalesHoy()]);
+
+  const mios = Math.max(0, LIMITE_DIARIO - propios);
+  const deTodos = Math.max(0, LIMITE_GLOBAL_DIARIO - globales);
+
+  return {
+    restantes: Math.min(mios, deTodos),
+    limitadoPorLaBolsa: deTodos < mios,
+  };
+}
+
 export async function enviarMensaje(texto: string): Promise<Resultado> {
   const userId = await exigirUsuarioId();
   const limpio = texto.trim();
@@ -36,12 +58,14 @@ export async function enviarMensaje(texto: string): Promise<Resultado> {
     return { ok: false, error: `La pregunta no puede pasar de ${LARGO_MAXIMO} caracteres.` };
   }
 
-  const usados = await contarUsadosHoy(userId);
+  const antes = await contarRestantes(userId);
 
-  if (usados >= LIMITE_DIARIO) {
+  if (antes.restantes <= 0) {
     return {
       ok: false,
-      error: "Agotaste tus mensajes de hoy. Abajo tienes las respuestas a las dudas mas comunes.",
+      error: antes.limitadoPorLaBolsa
+        ? "El asistente agoto su cuota compartida por hoy. Abajo tienes las respuestas a las dudas mas comunes."
+        : "Agotaste tus mensajes de hoy. Abajo tienes las respuestas a las dudas mas comunes.",
     };
   }
 
@@ -115,7 +139,9 @@ export async function enviarMensaje(texto: string): Promise<Resultado> {
 
   revalidatePath("/asistente");
 
-  return { ok: true, texto: respuesta.texto, restantes: Math.max(0, LIMITE_DIARIO - usados - 1) };
+  const despues = await contarRestantes(userId);
+
+  return { ok: true, texto: respuesta.texto, restantes: despues.restantes };
 }
 
 export async function borrarConversacion(): Promise<{ ok: true }> {

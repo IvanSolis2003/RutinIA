@@ -1,6 +1,11 @@
 export const MODELO = "gemini-3.5-flash-lite";
 export const LIMITE_DIARIO = 20;
 
+// El plan gratuito de Gemini es una bolsa compartida por toda la app, no una
+// cuota por persona. Sin este tope el contador le dice 20 a cada usuario
+// aunque la bolsa este vacia.
+export const LIMITE_GLOBAL_DIARIO = 180;
+
 const BASE = "https://generativelanguage.googleapis.com/v1beta";
 
 export type Turno = { rol: "user" | "assistant"; texto: string };

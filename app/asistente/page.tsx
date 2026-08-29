@@ -4,9 +4,9 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { prisma } from "@/lib/prisma";
 import { obtenerUsuarioId } from "@/lib/sesion";
-import { LIMITE_DIARIO } from "@/lib/gemini";
+
 import Chat, { type Mensaje } from "./chat";
-import { contarUsadosHoy } from "./acciones";
+import { contarRestantes } from "./acciones";
 
 export const dynamic = "force-dynamic";
 
@@ -33,7 +33,7 @@ export default async function AsistentePage() {
     .reverse()
     .map((turno) => ({ id: turno.id, rol: turno.role, texto: turno.content }));
 
-  const usados = await contarUsadosHoy(userId);
+  const cuota = await contarRestantes(userId);
 
   return (
     <Container maxWidth="sm" sx={{ py: 5 }}>
@@ -48,7 +48,11 @@ export default async function AsistentePage() {
           </Typography>
         </Stack>
 
-        <Chat historial={historial} restantesIniciales={Math.max(0, LIMITE_DIARIO - usados)} />
+        <Chat
+          historial={historial}
+          restantesIniciales={cuota.restantes}
+          limitadoPorLaBolsa={cuota.limitadoPorLaBolsa}
+        />
 
       </Stack>
     </Container>

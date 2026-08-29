@@ -18,9 +18,13 @@ import { enviarMensaje } from "./acciones";
 
 export type Mensaje = { id: string; rol: string; texto: string };
 
-type Props = { historial: Mensaje[]; restantesIniciales: number };
+type Props = {
+  historial: Mensaje[];
+  restantesIniciales: number;
+  limitadoPorLaBolsa?: boolean;
+};
 
-export default function Chat({ historial, restantesIniciales }: Props) {
+export default function Chat({ historial, restantesIniciales, limitadoPorLaBolsa }: Props) {
   const [mensajes, setMensajes] = useState<Mensaje[]>(historial);
   const [restantes, setRestantes] = useState(restantesIniciales);
   const [borrador, setBorrador] = useState("");
@@ -65,10 +69,10 @@ export default function Chat({ historial, restantesIniciales }: Props) {
           sx={{ justifyContent: "space-between", alignItems: "center" }}
         >
           <Typography variant="caption" color="text.secondary">
-            Mensajes de hoy
+            {limitadoPorLaBolsa ? "Mensajes que quedan hoy" : "Mensajes de hoy"}
           </Typography>
           <Chip
-            label={`${restantes} de ${LIMITE_DIARIO}`}
+            label={limitadoPorLaBolsa ? String(restantes) : `${restantes} de ${LIMITE_DIARIO}`}
             size="small"
             color={agotado ? "default" : restantes <= 3 ? "warning" : "primary"}
             variant={agotado ? "outlined" : "filled"}
@@ -76,10 +80,17 @@ export default function Chat({ historial, restantesIniciales }: Props) {
         </Stack>
         <LinearProgress
           variant="determinate"
-          value={(restantes / LIMITE_DIARIO) * 100}
+          value={(restantes / Math.max(1, restantesIniciales || LIMITE_DIARIO)) * 100}
           color={agotado ? "inherit" : restantes <= 3 ? "warning" : "primary"}
           sx={{ height: 6, borderRadius: 3 }}
         />
+
+        {limitadoPorLaBolsa && (
+          <Typography variant="caption" color="text.secondary">
+            El asistente comparte una cuota diaria entre todos, y hoy queda poca.
+            Por eso ves menos de tus 20 mensajes.
+          </Typography>
+        )}
       </Stack>
 
       {mensajes.length > 0 && (

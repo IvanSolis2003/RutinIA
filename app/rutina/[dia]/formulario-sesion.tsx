@@ -24,6 +24,7 @@ import {
 } from "./acciones";
 import MiniaturaEjercicio from "../../miniatura-ejercicio";
 import CronometroDescanso from "./cronometro-descanso";
+import DialogoDetalleEjercicio, { type DetalleEjercicio } from "../dialogo-detalle-ejercicio";
 import { formatearTiempo } from "@/lib/descanso";
 import { rotularCantidad, rotularObjetivo, type TipoMedida } from "@/lib/medidas";
 
@@ -32,6 +33,7 @@ export type EjercicioDelDia = {
   nombre: string;
   grupo: string;
   imagen: string | null;
+  descripcion: string | null;
   targetSets: number;
   targetReps: number;
   tipoMedida: TipoMedida;
@@ -53,6 +55,7 @@ export default function FormularioSesion({ dayOfWeek, ejercicios, descanso }: Pr
   const [descansando, setDescansando] = useState<{ vez: number; ejercicio: string } | null>(null);
   const [cambiado, setCambiado] = useState<string | null>(null);
   const [preguntando, setPreguntando] = useState<{ id: string; nombre: string } | null>(null);
+  const [detalleEjercicio, setDetalleEjercicio] = useState<DetalleEjercicio | null>(null);
   const [series, setSeries] = useState<Record<string, SerieEnCurso[]>>(() =>
     Object.fromEntries(
       ejercicios.map((ejercicio) => [
@@ -170,7 +173,33 @@ export default function FormularioSesion({ dayOfWeek, ejercicios, descanso }: Pr
           <CardContent>
             <Stack spacing={2}>
               <Stack spacing={1}>
-                <Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>
+                <Stack
+                  direction="row"
+                  spacing={1.5}
+                  onClick={() =>
+                    setDetalleEjercicio({
+                      nombre: ejercicio.nombre,
+                      grupo: ejercicio.grupo,
+                      imagen: ejercicio.imagen,
+                      descripcion: ejercicio.descripcion,
+                      objetivo: `Objetivo: ${rotularObjetivo(
+                        ejercicio.tipoMedida,
+                        ejercicio.targetSets,
+                        ejercicio.targetReps,
+                        ejercicio.targetKg
+                      )}`,
+                    })
+                  }
+                  sx={{
+                    alignItems: "center",
+                    cursor: "pointer",
+                    p: 0.75,
+                    mx: -0.75,
+                    borderRadius: 1.5,
+                    transition: "background-color 0.15s ease",
+                    "&:hover": { bgcolor: "action.hover" },
+                  }}
+                >
                   <MiniaturaEjercicio
                     url={ejercicio.imagen}
                     nombre={ejercicio.nombre}
@@ -354,6 +383,12 @@ export default function FormularioSesion({ dayOfWeek, ejercicios, descanso }: Pr
           />
         </>
       )}
+
+      <DialogoDetalleEjercicio
+        abierto={detalleEjercicio !== null}
+        onCerrar={() => setDetalleEjercicio(null)}
+        ejercicio={detalleEjercicio}
+      />
     </Stack>
   );
 }

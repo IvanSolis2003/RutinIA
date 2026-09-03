@@ -1,7 +1,6 @@
 import { redirect } from "next/navigation";
 import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
-import Chip from "@mui/material/Chip";
 import Container from "@mui/material/Container";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
@@ -11,11 +10,10 @@ import { detectarEstancamiento } from "@/lib/progresion";
 import { historialDeSeries } from "@/lib/series";
 import { calcularRecuperacion } from "@/lib/recuperacion";
 import { tieneEquipamiento } from "@/lib/perfil";
-import { comoMedida, rotularObjetivo } from "@/lib/medidas";
 import BotonEnlace from "../boton-enlace";
-import MiniaturaEjercicio from "../miniatura-ejercicio";
 import BotonGenerar from "./boton-generar";
 import PanelRecuperacion from "./panel-recuperacion";
+import FilaEjercicio from "./fila-ejercicio";
 
 export const dynamic = "force-dynamic";
 
@@ -68,7 +66,17 @@ export default async function RutinaPage() {
     include: {
       exercises: {
         orderBy: [{ dayOfWeek: "asc" }],
-        include: { exercise: { select: { name: true, muscleGroup: true, imageUrl: true, tipoMedida: true } } },
+        include: {
+          exercise: {
+            select: {
+              name: true,
+              muscleGroup: true,
+              imageUrl: true,
+              tipoMedida: true,
+              description: true,
+            },
+          },
+        },
       },
     },
   });
@@ -172,47 +180,19 @@ export default async function RutinaPage() {
                   );
 
                   return (
-                    <Stack
+                    <FilaEjercicio
                       key={ejercicio.id}
-                      direction="row"
-                      spacing={2}
-                      sx={{ justifyContent: "space-between", alignItems: "center" }}
-                    >
-                      <Stack direction="row" spacing={1.5} sx={{ alignItems: "center", minWidth: 0 }}>
-                        <MiniaturaEjercicio
-                          url={ejercicio.exercise.imageUrl}
-                          nombre={ejercicio.exercise.name}
-                          grupo={ejercicio.exercise.muscleGroup}
-                        />
-                        <Stack spacing={0.5} sx={{ minWidth: 0 }}>
-                          <Typography variant="body1">
-                            {ejercicio.exercise.name}
-                          </Typography>
-                          <Stack direction="row" spacing={0.5} sx={{ flexWrap: "wrap", gap: 0.5 }}>
-                            <Chip
-                              label={ejercicio.exercise.muscleGroup}
-                              size="small"
-                              variant="outlined"
-                            />
-                            {estancado && (
-                              <Chip label="Estancado" size="small" color="warning" />
-                            )}
-                          </Stack>
-                        </Stack>
-                      </Stack>
-                      <Typography
-                        variant="body2"
-                        color="text.secondary"
-                        sx={{ whiteSpace: "nowrap" }}
-                      >
-                        {rotularObjetivo(
-                          comoMedida(ejercicio.exercise.tipoMedida),
-                          ejercicio.targetSets,
-                          ejercicio.targetReps,
-                          ejercicio.targetKg
-                        )}
-                      </Typography>
-                    </Stack>
+                      id={ejercicio.id}
+                      nombre={ejercicio.exercise.name}
+                      grupo={ejercicio.exercise.muscleGroup}
+                      imagen={ejercicio.exercise.imageUrl}
+                      descripcion={ejercicio.exercise.description}
+                      tipoMedida={ejercicio.exercise.tipoMedida}
+                      targetSets={ejercicio.targetSets}
+                      targetReps={ejercicio.targetReps}
+                      targetKg={ejercicio.targetKg}
+                      estancado={estancado}
+                    />
                   );
                 })}
               </Stack>

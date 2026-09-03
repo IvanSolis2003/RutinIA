@@ -44,7 +44,17 @@ export default async function SesionPage({ params }: PageProps<"/rutina/[dia]">)
     include: {
       exercises: {
         where: { dayOfWeek },
-        include: { exercise: { select: { name: true, muscleGroup: true, imageUrl: true, tipoMedida: true } } },
+        include: {
+          exercise: {
+            select: {
+              name: true,
+              muscleGroup: true,
+              imageUrl: true,
+              tipoMedida: true,
+              description: true,
+            },
+          },
+        },
       },
     },
   });
@@ -88,6 +98,7 @@ export default async function SesionPage({ params }: PageProps<"/rutina/[dia]">)
       nombre: ejercicio.exercise.name,
       grupo: ejercicio.exercise.muscleGroup,
       imagen: ejercicio.exercise.imageUrl,
+      descripcion: ejercicio.exercise.description,
       targetSets: ejercicio.targetSets,
       targetReps: ejercicio.targetReps,
       tipoMedida: comoMedida(ejercicio.exercise.tipoMedida),

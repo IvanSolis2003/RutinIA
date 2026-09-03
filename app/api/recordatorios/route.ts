@@ -34,6 +34,7 @@ export async function GET(peticion: Request) {
       diasEntrenamiento: true,
       createdAt: true,
       ultimoRecordatorio: true,
+      ultimoRecordatorioFoto: true,
       routines: { where: { active: true }, select: { id: true }, take: 1 },
       sessions: { orderBy: { date: "desc" }, take: 1, select: { date: true } },
       photos: { orderBy: { takenAt: "desc" }, take: 1, select: { takenAt: true } },
@@ -54,6 +55,7 @@ export async function GET(peticion: Request) {
         ultimaSesion: cuenta.sessions[0]?.date ?? null,
         ultimaFoto: cuenta.photos[0]?.takenAt ?? null,
         ultimoRecordatorio: cuenta.ultimoRecordatorio,
+        ultimoRecordatorioFoto: cuenta.ultimoRecordatorioFoto,
       },
       ahora
     );
@@ -75,10 +77,15 @@ export async function GET(peticion: Request) {
     }
 
     // Solo marcamos despues de que el correo salio: si falla, mañana se
-    // vuelve a intentar en vez de darlo por hecho.
+    // vuelve a intentar en vez de darlo por hecho. ultimoRecordatorioFoto
+    // solo se toca cuando el aviso incluyo el motivo de la foto: es la
+    // referencia que evita mandarlo todos los dias mientras nunca suba una.
     await prisma.user.update({
       where: { id: cuenta.id },
-      data: { ultimoRecordatorio: ahora },
+      data: {
+        ultimoRecordatorio: ahora,
+        ...(decision.motivos.includes("foto") ? { ultimoRecordatorioFoto: ahora } : {}),
+      },
     });
 
     enviados++;

@@ -1,6 +1,6 @@
 import { diaDeLaSemana } from "./resumen";
 
-export const DIAS_ENTRE_FOTOS = 28;
+export const DIAS_ENTRE_FOTOS = 15;
 export const DIAS_DE_GRACIA_PRIMERA_FOTO = 7;
 export const HORAS_ENTRE_RECORDATORIOS = 20;
 
@@ -12,6 +12,7 @@ export type EstadoParaRecordar = {
   ultimaSesion: Date | null;
   ultimaFoto: Date | null;
   ultimoRecordatorio: Date | null;
+  ultimoRecordatorioFoto: Date | null;
 };
 
 export type Motivo = "entrenar" | "foto";
@@ -46,13 +47,25 @@ export function tocaEntrenar(estado: EstadoParaRecordar, ahora: Date): boolean {
   return true;
 }
 
+function masReciente(a: Date | null, b: Date | null): Date | null {
+  if (!a) return b;
+  if (!b) return a;
+  return a > b ? a : b;
+}
+
 export function tocaFoto(estado: EstadoParaRecordar, ahora: Date): boolean {
-  if (!estado.ultimaFoto) {
-    // Recien creada la cuenta no la apuramos.
+  // El punto de referencia es lo mas reciente entre la ultima foto real y el
+  // ultimo aviso que le mandamos por no tener una. Sin esto, alguien que
+  // nunca sube fotos queda comparado para siempre contra la fecha de
+  // creacion de la cuenta, que no se mueve, y recibe el correo todos los
+  // dias en vez de una vez cada DIAS_ENTRE_FOTOS.
+  const referencia = masReciente(estado.ultimaFoto, estado.ultimoRecordatorioFoto);
+
+  if (!referencia) {
     return diasEntre(estado.creadaEl, ahora) >= DIAS_DE_GRACIA_PRIMERA_FOTO;
   }
 
-  return diasEntre(estado.ultimaFoto, ahora) >= DIAS_ENTRE_FOTOS;
+  return diasEntre(referencia, ahora) >= DIAS_ENTRE_FOTOS;
 }
 
 export function decidir(estado: EstadoParaRecordar, ahora: Date = new Date()): Decision {

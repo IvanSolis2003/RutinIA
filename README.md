@@ -1,81 +1,71 @@
 # RutinIA
 
-App mobile-first que genera rutinas de entrenamiento personalizadas segun los objetivos y el equipamiento disponible de cada usuario, con asistente conversacional y registro fotografico de progreso.
+App pensada para el celular que arma tu rutina de entrenamiento según tu objetivo, el equipamiento que tienes, los días que puedes entrenar y el tiempo por sesión.
 
-El plan completo del producto, el roadmap por etapas y las reglas de trabajo estan en [CLAUDE.md](CLAUDE.md).
+**[Ver la demo](https://rutinia-ten.vercel.app)** · Las credenciales de prueba están en [mi portafolio](https://dev.iasmtech.com).
 
-## Stack
+## Qué se puede hacer
 
-- Next.js (App Router) + TypeScript
-- PostgreSQL (Neon) + Prisma ORM
-- MUI con paleta propia (azul electrico / gris claro)
-- Cloudinary para fotos de progreso
-- Gemini API para el asistente
-- MediaPipe Pose en cliente para el comparador de fotos
-- PWA (manifest + service worker)
-- Deploy en Vercel
+- **Generar un plan semanal** ajustado a tus días y a la duración de cada sesión.
+- **Reconocer tu equipamiento con una foto**, usando IA.
+- **Entrenar registrando cada serie**, con tiempo de descanso, progresión y fuerza estimada.
+- **Conversar con un asistente** sobre tu entrenamiento.
+- **Seguir tu progreso con fotos** y compararlas con detección de postura.
+- **Imprimir la rutina** o guardarla en PDF.
+- **Instalarla como app** (PWA) y recibir recordatorios por correo.
 
-## Puesta en marcha
+## Tecnologías
+
+| Parte | Tecnologías |
+|---|---|
+| Aplicación | Next.js 16 (App Router), React 19, TypeScript |
+| Interfaz | Material UI 9, PWA |
+| Datos | PostgreSQL en Neon, Prisma 7 |
+| IA y visión | Gemini API, MediaPipe Pose |
+| Servicios | Cloudinary (fotos), Resend (correo) |
+| Despliegue | Vercel, con tarea programada diaria |
+
+El catálogo de ejercicios se importa desde [wger](https://wger.de).
+
+## Decisiones técnicas
+
+- **El plan se genera con lógica propia**, no con IA: es predecible y no depende de una cuota externa.
+- **La detección de postura corre en el navegador**, sin enviar la foto a un servicio de visión para compararla.
+- **Sesiones guardadas en la base**: la cookie lleva un token y la base solo conserva su huella, así una cuenta revocada queda fuera de inmediato.
+- **Contraseñas protegidas con `scrypt`** y límite de intentos en el ingreso, el registro y la recuperación.
+- **Cuentas con verificación por correo y aprobación manual**, recuperación de contraseña y eliminación completa, incluidas las fotos.
+- **El asistente sigue respondiendo sin la búsqueda de Google** cuando la cuota gratuita de Gemini no la permite.
+
+## Ejecutar en local
+
+Necesitas Node.js 24, una base PostgreSQL en [Neon](https://neon.tech) y claves de Gemini, Cloudinary y Resend.
 
 ```bash
 npm install
 cp .env.example .env
+npx prisma migrate deploy
+npx prisma db seed
 npm run dev
 ```
 
-Completar las variables de `.env` antes de levantar el proyecto. La lista y su proposito estan en la seccion 3 de [CLAUDE.md](CLAUDE.md).
+Completa el `.env` antes de migrar. Para los recordatorios agrega también `CRON_SECRET`.
 
-## Scripts
+Para crear un usuario y darle permisos de administrador:
 
-| Script | Que hace |
-| --- | --- |
-| `npm run dev` | Servidor de desarrollo |
-| `npm run build` | Build de produccion |
-| `npm run start` | Sirve el build de produccion |
-| `npm run lint` | ESLint |
+```bash
+node scripts/crear-usuario.ts <correo> <contraseña>
+node scripts/hacer-admin.ts <correo>
+```
 
 ## Estructura
 
 ```
-app/          rutas, layout, theme MUI, manifest PWA
-lib/          clientes compartidos (Prisma, Cloudinary) y paleta
-prisma/       schema y migraciones
-public/       iconos y service worker
+app/       pantallas y la tarea de recordatorios
+lib/       lógica del motor de rutinas y acceso a servicios
+prisma/    modelo de datos, migraciones y carga inicial
+scripts/   utilidades de línea de comandos
 ```
 
-## Autenticacion
+## Autor
 
-Login con correo y contraseña en `/entrar`. Las contraseñas se guardan
-hasheadas con `scrypt` de Node (sal aleatoria por usuario, comparacion en
-tiempo constante) en `lib/password.ts`. La sesion es una cookie `httpOnly`
-firmada con HMAC sobre `NEXTAUTH_SECRET`, en `lib/sesion.ts`.
-
-Todas las rutas exigen sesion y redirigen a `/entrar` sin ella. El registro
-publico no existe a proposito: los usuarios se crean por linea de comandos.
-
-```bash
-node scripts/crear-usuario.ts <correo> <password> [nivel] [objetivo]
-```
-
-Vuelve a correrlo con el mismo correo para cambiar la contraseña.
-
-Sigue pendiente migrar a NextAuth, como indica la seccion 2 del plan, si se
-quiere registro publico o proveedores externos.
-
-## Grounding de Gemini
-
-El asistente pide cada respuesta con `google_search` activado, como indica la
-seccion 6 del plan. La clave actual esta en el free tier, que **no incluye
-grounding**: esas peticiones devuelven `429 RESOURCE_EXHAUSTED` mientras la
-generacion normal responde 200 sin problema.
-
-Por eso `lib/gemini.ts` reintenta sin la herramienta cuando ve un 429. El
-asistente funciona igual, solo que sin acceso a informacion actual. Si algun dia
-se habilita billing en el proyecto de Google, el grounding empieza a funcionar
-solo, sin tocar codigo.
-
-## Branches
-
-- `main` — solo etapas validadas manualmente
-- `staging` — integracion de etapas completadas
-- `feature/etapa-N-descripcion` — trabajo de cada etapa
+**Iván Solís** · [Portafolio](https://dev.iasmtech.com) · [GitHub](https://github.com/IvanSolis2003)
